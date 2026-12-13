@@ -120,6 +120,7 @@ const bookFields = z.object({
   edition: z.string().max(80).nullable().optional(),
   pageCount: z.number().int().positive().max(65535).nullable().optional(),
   publicationDate: z.string().date().nullable().optional(),
+  publicationYear: z.number().int().min(1000).max(9999).nullable().optional(),
   coverImageUrl: webUrl.nullable().optional(),
   pricePaise: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   mrpPaise: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).nullable().optional(),
@@ -127,11 +128,18 @@ const bookFields = z.object({
   weight: z.string().max(40).nullable().optional(),
   status: z.enum(['draft', 'active', 'archived']).default('draft'),
   authorIds: z.array(z.number().int().positive()).max(100).default([]),
+  translatorIds: z.array(z.number().int().positive()).max(100).default([]),
   categoryIds: z.array(z.number().int().positive()).max(100).default([])
 });
-const bookSchema = bookFields.superRefine((value, context) => {
+const bookSchema = bookFields.extend({
+  stockQuantity: z.number().int().nonnegative().max(1000000).default(0)
+}).superRefine((value, context) => {
   if (value.mrpPaise !== null && value.mrpPaise !== undefined && value.mrpPaise < value.pricePaise) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ['mrpPaise'], message: 'MRP must be equal to or greater than the selling price' });
+  }
+  if (value.publicationYear != null && value.publicationDate &&
+      Number(value.publicationDate.slice(0, 4)) !== value.publicationYear) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ['publicationYear'], message: 'Publication year must match publicationDate' });
   }
 });
 
@@ -140,15 +148,48 @@ router.get('/books', asyncHandler(async (req, res) => {
   const limit = parsePositiveInt(req.query.limit, 50, 100);
   const offset = (page - 1) * limit;
   const [books] = await pool.execute<RowDataPacket[]>(
-    `SELECT b.id, b.title, b.slug, b.isbn13, b.language_code AS "languageCode",
-      b.price_paise AS "pricePaise", b.mrp_paise AS "mrpPaise", b.status,
-      p.name AS "publisherName", i.quantity_on_hand AS "quantityOnHand",
+    `SELECT b.id, b.title, b.subtitle, b.slug, b.isbn13, b.language_code AS "languageCode",
+      b.format, b.edition, b.page_count AS "pageCount", b.publication_date AS "publicationDate",
+      YEAR(b.publication_date) AS "publicationYear", b.price_paise AS "pricePaise",
+      b.mrp_paise AS "mrpPaise", b.status, p.id AS "publisherId", p.name AS "publisherName",
+      i.quantity_on_hand AS "quantityOnHand",
       i.quantity_reserved AS "quantityReserved"
      FROM books b LEFT JOIN publishers p ON p.id = b.publisher_id
      LEFT JOIN inventory i ON i.book_id = b.id
      ORDER BY b.created_at DESC LIMIT ? OFFSET ?`,
     [limit, offset]
   );
+  if (books.length) {
+    const ids = books.map((book) => book.id);
+    const placeholders = ids.map(() => '?').join(', ');
+    const [people] = await pool.execute<RowDataPacket[]>(
+      `SELECT ba.book_id AS "bookId", a.id, a.name, a.slug, ba.author_role AS "authorRole"
+       FROM book_authors ba JOIN authors a ON a.id = ba.author_id
+       WHERE ba.book_id IN (${placeholders}) ORDER BY ba.sort_order, a.name`, ids
+    );
+    const [categories] = await pool.execute<RowDataPacket[]>(
+      `SELECT bc.book_id AS "bookId", c.id, c.name, c.slug
+       FROM book_categories bc JOIN categories c ON c.id = bc.category_id
+       WHERE bc.book_id IN (${placeholders}) ORDER BY c.sort_order, c.name`, ids
+    );
+    const peopleByBook = new Map<string, RowDataPacket[]>();
+    const categoriesByBook = new Map<string, RowDataPacket[]>();
+    for (const person of people) {
+      const key = String(person.bookId);
+      peopleByBook.set(key, [...(peopleByBook.get(key) ?? []), person]);
+    }
+    for (const category of categories) {
+      const key = String(category.bookId);
+      categoriesByBook.set(key, [...(categoriesByBook.get(key) ?? []), category]);
+    }
+    for (const book of books) {
+      const bookPeople = peopleByBook.get(String(book.id)) ?? [];
+      book.authors = bookPeople;
+      book.translatedBy = bookPeople.filter((person) => person.authorRole === 'translator')
+        .map((person) => person.name).join(', ') || null;
+      book.categories = categoriesByBook.get(String(book.id)) ?? [];
+    }
+  }
   res.json({ items: books, pagination: { page, limit } });
 }));
 
@@ -167,14 +208,20 @@ router.post('/books', validateBody(bookSchema), asyncHandler(async (req, res) =>
         input.publisherId ?? null, input.title, input.subtitle ?? null, input.slug,
         input.description ?? null, input.isbn13 ?? null, input.languageCode.toLowerCase(),
         input.format, input.edition ?? null, input.pageCount ?? null,
-        input.publicationDate ?? null, input.coverImageUrl ?? null, input.pricePaise,
+        input.publicationYear !== undefined
+          ? (input.publicationYear === null ? null : `${input.publicationYear}-01-01`)
+          : input.publicationDate ?? null,
+        input.coverImageUrl ?? null, input.pricePaise,
         input.mrpPaise ?? null, input.status
       ]
     );
     const bookId = Number(result.insertId);
-    await connection.execute('INSERT INTO inventory (book_id) VALUES (?)', [bookId]);
+    await connection.execute('INSERT INTO inventory (book_id, quantity_on_hand) VALUES (?, ?)', [bookId, input.stockQuantity]);
     for (const authorId of [...new Set(input.authorIds)]) {
-      await connection.execute('INSERT INTO book_authors (book_id, author_id) VALUES (?, ?)', [bookId, authorId]);
+      await connection.execute('INSERT INTO book_authors (book_id, author_id, author_role) VALUES (?, ?, \'author\')', [bookId, authorId]);
+    }
+    for (const translatorId of [...new Set(input.translatorIds)]) {
+      await connection.execute('INSERT INTO book_authors (book_id, author_id, author_role) VALUES (?, ?, \'translator\')', [bookId, translatorId]);
     }
     for (const categoryId of [...new Set(input.categoryIds)]) {
       await connection.execute('INSERT INTO book_categories (book_id, category_id) VALUES (?, ?)', [bookId, categoryId]);
@@ -267,10 +314,17 @@ router.patch('/books/:id', validateBody(bookFields.partial()), asyncHandler(asyn
     const columns: Record<string, string> = {
       publisherId: 'publisher_id', title: 'title', subtitle: 'subtitle', slug: 'slug', description: 'description',
       isbn13: 'isbn13', languageCode: 'language_code', format: 'format', edition: 'edition', pageCount: 'page_count',
-      publicationDate: 'publication_date', coverImageUrl: 'cover_image_url', pricePaise: 'price_paise',
+      coverImageUrl: 'cover_image_url', pricePaise: 'price_paise',
       mrpPaise: 'mrp_paise', status: 'status'
     };
     const fields = Object.entries(input).filter(([key]) => columns[key]);
+    if (input.publicationDate !== undefined || input.publicationYear !== undefined) {
+      const publicationDate = input.publicationYear !== undefined
+        ? (input.publicationYear === null ? null : `${input.publicationYear}-01-01`)
+        : input.publicationDate;
+      fields.push(['publicationDate', publicationDate] as [string, unknown]);
+      columns.publicationDate = 'publication_date';
+    }
     if (fields.length) {
       const assignments = fields.map(([key]) => `\`${columns[key]}\` = ?`).join(', ');
       await connection.execute(`UPDATE books SET ${assignments}, updated_at = CURRENT_TIMESTAMP(3) WHERE id = ?`, [
@@ -278,9 +332,15 @@ router.patch('/books/:id', validateBody(bookFields.partial()), asyncHandler(asyn
       ]);
     }
     if (input.authorIds) {
-      await connection.execute('DELETE FROM book_authors WHERE book_id = ?', [bookId]);
+      await connection.execute('DELETE FROM book_authors WHERE book_id = ? AND author_role = \'author\'', [bookId]);
       for (const authorId of [...new Set(input.authorIds)]) {
-        await connection.execute('INSERT INTO book_authors (book_id, author_id) VALUES (?, ?)', [bookId, authorId]);
+        await connection.execute('INSERT INTO book_authors (book_id, author_id, author_role) VALUES (?, ?, \'author\')', [bookId, authorId]);
+      }
+    }
+    if (input.translatorIds) {
+      await connection.execute('DELETE FROM book_authors WHERE book_id = ? AND author_role = \'translator\'', [bookId]);
+      for (const translatorId of [...new Set(input.translatorIds)]) {
+        await connection.execute('INSERT INTO book_authors (book_id, author_id, author_role) VALUES (?, ?, \'translator\')', [bookId, translatorId]);
       }
     }
     if (input.categoryIds) {

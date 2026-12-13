@@ -39,28 +39,40 @@ router.get('/books', asyncHandler(async (req, res) => {
   };
 
   if (typeof req.query.q === 'string' && req.query.q.trim()) {
-    where.push('(b.title LIKE ? OR b.subtitle LIKE ? OR b.isbn13 = ? OR EXISTS (' +
+    where.push('(b.title LIKE ? OR b.subtitle LIKE ? OR b.description LIKE ? OR b.isbn13 LIKE ? OR ' +
+      'b.edition LIKE ? OR b.format LIKE ? OR b.language_code LIKE ? OR ' +
+      'CAST(b.page_count AS CHAR) LIKE ? OR CAST(YEAR(b.publication_date) AS CHAR) LIKE ? OR EXISTS (' +
       'SELECT 1 FROM book_authors ba JOIN authors a ON a.id = ba.author_id ' +
-      'WHERE ba.book_id = b.id AND a.name LIKE ?))');
+      'WHERE ba.book_id = b.id AND a.name LIKE ?) OR EXISTS (' +
+      'SELECT 1 FROM publishers fp WHERE fp.id = b.publisher_id AND fp.name LIKE ?) OR EXISTS (' +
+      'SELECT 1 FROM book_categories fbc JOIN categories fc ON fc.id = fbc.category_id ' +
+      'WHERE fbc.book_id = b.id AND fc.name LIKE ?))');
     const term = `%${req.query.q.trim().slice(0, 100)}%`;
-    values.push(term, term, req.query.q.trim().slice(0, 13), term);
+    values.push(term, term, term, term, term, term, term, term, term, term, term, term);
   }
+  const languageAliases: Record<string, string> = {
+    tamil: 'ta', english: 'en', malayalam: 'ml', hindi: 'hi', sanskrit: 'sa', telugu: 'te',
+    kannada: 'kn', bengali: 'bn', marathi: 'mr', urdu: 'ur'
+  };
   if (req.query.language !== undefined &&
-    (typeof req.query.language !== 'string' || !/^[a-zA-Z-]{2,10}$/.test(req.query.language))) {
+    (typeof req.query.language !== 'string' ||
+      (!/^[a-zA-Z-]{2,10}$/.test(req.query.language) && !Object.hasOwn(languageAliases, req.query.language.trim().toLowerCase())))) {
     throw new HttpError(400, 'Invalid language filter', 'VALIDATION_ERROR');
   }
   if (typeof req.query.language === 'string') {
     where.push('b.language_code = ?');
-    values.push(req.query.language.toLowerCase());
+    const requestedLanguage = req.query.language.trim().toLowerCase();
+    values.push(languageAliases[requestedLanguage] ?? requestedLanguage);
   }
   if (typeof req.query.publisher === 'string') {
-    where.push('EXISTS (SELECT 1 FROM publishers fp WHERE fp.id = b.publisher_id AND fp.slug = ? AND fp.status = ?)');
-    values.push(req.query.publisher.slice(0, 220), 'active');
+    where.push('EXISTS (SELECT 1 FROM publishers fp WHERE fp.id = b.publisher_id AND (fp.slug = ? OR fp.name = ?) AND fp.status = ?)');
+    values.push(req.query.publisher.slice(0, 220), req.query.publisher.slice(0, 200), 'active');
   }
-  if (typeof req.query.category === 'string') {
+  const categoryFilter = req.query.category ?? req.query.subject;
+  if (typeof categoryFilter === 'string') {
     where.push('EXISTS (SELECT 1 FROM book_categories bc JOIN categories c ON c.id = bc.category_id ' +
-      'WHERE bc.book_id = b.id AND c.slug = ? AND c.is_active = TRUE)');
-    values.push(req.query.category.slice(0, 180));
+      'WHERE bc.book_id = b.id AND (c.slug = ? OR c.name = ?) AND c.is_active = TRUE)');
+    values.push(categoryFilter.slice(0, 180), categoryFilter.slice(0, 160));
   }
   const minPrice = optionalPrice(req.query.minPrice, 'minPrice');
   const maxPrice = optionalPrice(req.query.maxPrice, 'maxPrice');
@@ -98,7 +110,8 @@ router.get('/books', asyncHandler(async (req, res) => {
   );
   const [books] = await pool.execute<(RowDataPacket & Record<string, unknown>)[]>(
     `SELECT b.id, b.title, b.subtitle, b.slug, b.isbn13, b.language_code AS "languageCode",
-      b.format, b.edition, b.page_count AS "pageCount", b.cover_image_url AS "coverImageUrl",
+      b.format, b.edition, b.page_count AS "pageCount", b.publication_date AS "publicationDate",
+      YEAR(b.publication_date) AS "publicationYear", b.cover_image_url AS "coverImageUrl",
       b.price_paise AS "pricePaise", b.mrp_paise AS "mrpPaise",
       p.id AS "publisherId", p.name AS "publisherName", p.slug AS "publisherSlug",
       COALESCE(i.quantity_on_hand - i.quantity_reserved, 0) AS "availableQuantity"
@@ -148,6 +161,8 @@ router.get('/books', asyncHandler(async (req, res) => {
       const key = String(book.id);
       book.authors = authorsByBook.get(key) ?? [];
       book.categories = categoriesByBook.get(key) ?? [];
+      book.translatedBy = (authorsByBook.get(key) ?? [])
+        .filter((author) => author.authorRole === 'translator').map((author) => author.name).join(', ') || null;
     }
   }
 
@@ -161,7 +176,8 @@ router.get('/books/:slug', asyncHandler(async (req, res) => {
   const [rows] = await pool.execute<(RowDataPacket & Record<string, unknown>)[]>(
     `SELECT b.id, b.title, b.subtitle, b.slug, b.description, b.isbn13,
       b.language_code AS "languageCode", b.format, b.edition, b.page_count AS "pageCount",
-      b.publication_date AS "publicationDate", b.cover_image_url AS "coverImageUrl",
+      b.publication_date AS "publicationDate", YEAR(b.publication_date) AS "publicationYear",
+      b.cover_image_url AS "coverImageUrl",
       b.price_paise AS "pricePaise", b.mrp_paise AS "mrpPaise",
       p.id AS "publisherId", p.name AS "publisherName", p.slug AS "publisherSlug",
       COALESCE(i.quantity_on_hand - i.quantity_reserved, 0) AS "availableQuantity"
@@ -187,7 +203,12 @@ router.get('/books/:slug', asyncHandler(async (req, res) => {
      WHERE bc.book_id = ? AND c.is_active = TRUE ORDER BY c.sort_order, c.name`,
     [book.id]
   );
-  res.json({ ...book, authors, categories });
+  res.json({
+    ...book,
+    authors,
+    translatedBy: authors.filter((author) => author.authorRole === 'translator').map((author) => author.name).join(', ') || null,
+    categories
+  });
 }));
 
 router.get('/publishers', asyncHandler(async (_req, res) => {

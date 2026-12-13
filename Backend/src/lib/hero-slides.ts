@@ -107,12 +107,13 @@ export async function listHeroSlides(
      JOIN books b ON b.id = h.book_id
      LEFT JOIN publishers p ON p.id = b.publisher_id
      LEFT JOIN inventory i ON i.book_id = b.id
-     LEFT JOIN LATERAL (
-       SELECT GROUP_CONCAT(a.name ORDER BY ba.sort_order, a.name SEPARATOR ', ') AS "authorNames"
+     LEFT JOIN (
+       SELECT ba.book_id,
+         GROUP_CONCAT(a.name ORDER BY ba.sort_order, a.name SEPARATOR ', ') AS "authorNames"
        FROM book_authors ba
        JOIN authors a ON a.id = ba.author_id
-       WHERE ba.book_id = b.id
-     ) auth ON TRUE
+       GROUP BY ba.book_id
+     ) auth ON auth.book_id = b.id
      ${whereClause}
      ORDER BY h.sort_order ASC, h.id ASC
      LIMIT ?`,
