@@ -10,6 +10,9 @@ import {
   BackendHeroSlide,
   BackendHeroSlidesResponse,
   BackendOrder,
+  BackendAuthor,
+  BackendCategory,
+  BackendPublisher,
   HeroSlidePayload
 } from '../models/api.model';
 
@@ -26,9 +29,28 @@ export class AdminService {
     return this.http.get<{ items: BackendAuditLog[] }>(`${environment.apiUrl}/admin/audit-logs`, { params });
   }
 
-  getBooks(page = 1, limit = 50): Observable<{ items: any[]; pagination: { page: number; limit: number } }> {
+  getBooks(page = 1, limit = 50, q = ''): Observable<{ items: any[]; pagination: { page: number; limit: number; total?: number; pages?: number } }> {
     const params = new HttpParams().set('page', String(page)).set('limit', String(limit));
-    return this.http.get<{ items: any[]; pagination: any }>(`${environment.apiUrl}/admin/books`, { params });
+    const searchParams = q.trim() ? params.set('q', q.trim()) : params;
+    return this.http.get<{ items: any[]; pagination: { page: number; limit: number; total?: number; pages?: number } }>(`${environment.apiUrl}/admin/books`, { params: searchParams });
+  }
+
+  getCustomers(page = 1, limit = 50, q = ''): Observable<{ items: any[]; pagination: { page: number; limit: number; total?: number; pages?: number } }> {
+    let params = new HttpParams().set('page', String(page)).set('limit', String(limit));
+    if (q.trim()) params = params.set('q', q.trim());
+    return this.http.get<{ items: any[]; pagination: { page: number; limit: number; total?: number; pages?: number } }>(`${environment.apiUrl}/admin/customers`, { params });
+  }
+
+  getAuthors(): Observable<{ items: BackendAuthor[] }> {
+    return this.http.get<{ items: BackendAuthor[] }>(`${environment.apiUrl}/admin/authors`);
+  }
+
+  getCategories(): Observable<{ items: BackendCategory[] }> {
+    return this.http.get<{ items: BackendCategory[] }>(`${environment.apiUrl}/admin/categories`);
+  }
+
+  getPublishers(): Observable<{ items: BackendPublisher[] }> {
+    return this.http.get<{ items: BackendPublisher[] }>(`${environment.apiUrl}/admin/publishers`);
   }
 
   createBook(book: {
@@ -43,11 +65,14 @@ export class AdminService {
     edition?: string | null;
     pageCount?: number | null;
     publicationDate?: string | null;
+    publicationYear?: number | null;
     coverImageUrl?: string | null;
     pricePaise: number;
     mrpPaise?: number | null;
+    stockQuantity: number;
     status: 'draft' | 'active' | 'archived';
     authorIds: number[];
+    translatorIds: number[];
     categoryIds: number[];
   }): Observable<{ id: number; slug: string; status: string; message?: string }> {
     return this.http.post<{ id: number; slug: string; status: string; message?: string }>(`${environment.apiUrl}/admin/books`, book);
@@ -82,6 +107,10 @@ export class AdminService {
     return this.http.patch<{ id: number; message: string }>(`${environment.apiUrl}/admin/publishers/${id}`, publisher);
   }
 
+  deletePublisher(id: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/admin/publishers/${id}`);
+  }
+
   createAuthor(author: {
     name: string;
     slug: string;
@@ -92,6 +121,10 @@ export class AdminService {
 
   updateAuthor(id: number, author: any): Observable<{ id: number; message: string }> {
     return this.http.patch<{ id: number; message: string }>(`${environment.apiUrl}/admin/authors/${id}`, author);
+  }
+
+  deleteAuthor(id: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/admin/authors/${id}`);
   }
 
   createCategory(category: {
@@ -106,6 +139,10 @@ export class AdminService {
 
   updateCategory(id: number, category: any): Observable<{ id: number; message: string }> {
     return this.http.patch<{ id: number; message: string }>(`${environment.apiUrl}/admin/categories/${id}`, category);
+  }
+
+  deleteCategory(id: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/admin/categories/${id}`);
   }
 
   getCoupons(): Observable<{ items: BackendCoupon[] }> {

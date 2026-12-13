@@ -178,7 +178,7 @@ const PAST_EVENTS: PastEvent[] = [];
             <input class="form-control" type="email" [(ngModel)]="rsvpForm.email" name="email" required placeholder="srini@example.com" />
           </label>
           <label>WhatsApp Phone Number *
-            <input class="form-control" type="tel" [(ngModel)]="rsvpForm.phone" name="phone" required placeholder="+91 98765 43210" />
+            <input class="form-control" type="tel" [(ngModel)]="rsvpForm.phone" name="phone" required placeholder="Your 10-digit mobile number" />
           </label>
           <label>Number of Attendees
             <select class="form-control" [(ngModel)]="rsvpForm.attendees" name="attendees">

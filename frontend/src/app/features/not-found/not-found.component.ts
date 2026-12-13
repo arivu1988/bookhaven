@@ -23,7 +23,7 @@ import { FormsModule } from '@angular/forms';
 
         <!-- SEARCH BOX (FE-01 STEP 9) -->
         <div class="search-box-card">
-          <label for="nf-search" class="search-label">Search across 73,000+ Tamil & World literature titles:</label>
+          <label for="nf-search" class="search-label">Search books by title, author, publisher, or ISBN:</label>
           <div class="search-input-wrap">
             <span class="search-icon">🔍</span>
             <input
@@ -43,9 +43,7 @@ import { FormsModule } from '@angular/forms';
           <span class="chips-label">Popular Shelves:</span>
           <div class="chips-list">
             <a routerLink="/books" [queryParams]="{ q: 'Ponniyin Selvan' }" class="chip-item">Ponniyin Selvan</a>
-            <a routerLink="/books" [queryParams]="{ category: 'novel' }" class="chip-item">Tamil Novels</a>
-            <a routerLink="/books" [queryParams]="{ category: 'poetry' }" class="chip-item">Sangam Poetry</a>
-            <a routerLink="/books" [queryParams]="{ filter: 'new-arrivals' }" class="chip-item">New Arrivals 2026</a>
+            <a routerLink="/books" [queryParams]="{ sort: 'newest' }" class="chip-item">New Arrivals</a>
             <a routerLink="/offers" class="chip-item highlight">Combo Offers (Save 30%)</a>
             <a routerLink="/gift-cards" class="chip-item">Gift Cards</a>
           </div>

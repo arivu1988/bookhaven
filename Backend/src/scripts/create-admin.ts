@@ -4,7 +4,7 @@ import { pool } from '../db/pool';
 async function createAdmin(): Promise<void> {
   const email = process.env.BOOKHAVEN_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.BOOKHAVEN_ADMIN_PASSWORD;
-  const fullName = process.env.BOOKHAVEN_ADMIN_NAME?.trim() || 'BookHaven Admin';
+  const fullName = process.env.BOOKHAVEN_ADMIN_NAME?.trim() || 'Raga Books Admin';
   if (!email || !password) {
     throw new Error('Set BOOKHAVEN_ADMIN_EMAIL and BOOKHAVEN_ADMIN_PASSWORD before running this command');
   }

@@ -44,7 +44,7 @@ app.get('/health/ready', asyncHandler(async (_req, res) => {
 app.get('/api-docs.json', (_req, res) => res.json(openApiSpec));
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpec, {
   explorer: true,
-  customSiteTitle: 'BookHaven API Docs'
+  customSiteTitle: 'Raga Books API Docs'
 }));
 
 app.post(

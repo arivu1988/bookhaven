@@ -7,8 +7,10 @@ export interface Book {
   authorBio?: string;
   translator?: string;
   publisher: string;
-  language: 'Tamil' | 'English' | 'Malayalam' | 'Hindi';
+  language: string;
   category: string;
+  subject?: string;
+  status?: 'draft' | 'active' | 'archived';
   price: number;
   mrp: number;
   rating: number;
@@ -22,6 +24,7 @@ export interface Book {
   isbn: string;
   pages: number;
   year: number;
+  format?: 'paperback' | 'hardcover';
   edition?: string;
   dimensions?: string;
   weight?: string;

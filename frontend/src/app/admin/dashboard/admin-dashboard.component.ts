@@ -1,6 +1,6 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
-import { RouterLink, ActivatedRoute } from '@angular/router';
+import { RouterLink, RouterLinkActive, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { BookService } from '../../core/services/book.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -72,7 +72,7 @@ interface PromoCode {
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, CurrencyPipe],
+  imports: [CommonModule, RouterLink, RouterLinkActive, FormsModule, CurrencyPipe],
   template: `
 <div class="admin-app-layout">
   <!-- ═══════════ INK-BLUE SIDEBAR (FE-28 STEP 1) ═══════════ -->
@@ -80,7 +80,7 @@ interface PromoCode {
     <div class="sidebar-brand">
       <span class="brand-glyph">ப</span>
       <div class="brand-text">
-        <span class="brand-name">BookHaven</span>
+        <span class="brand-name">Raga Books</span>
         <span class="brand-badge">ADMIN CONSOLE</span>
       </div>
     </div>
@@ -117,6 +117,11 @@ interface PromoCode {
         <span class="nav-icon">▤</span>
         <span>Catalogue Manager</span>
       </button>
+
+      <a routerLink="/admin/catalog-masters" routerLinkActive="active" class="nav-item master-nav-link">
+        <span class="nav-icon">✎</span>
+        <span>Authors, Publishers & Subjects</span>
+      </a>
 
       <button
         *ngIf="canAccess('inventory')"
@@ -189,7 +194,7 @@ interface PromoCode {
     <header class="admin-topbar">
       <div class="topbar-left">
         <h2 class="section-heading">{{ getTabHeading() }}</h2>
-        <span class="breadcrumb-sub">BookHaven Portal · Mylapore Hub</span>
+        <span class="breadcrumb-sub">Raga Books Admin Portal · Keelkattalai, Chennai</span>
       </div>
 
       <div class="topbar-actions">
@@ -326,7 +331,7 @@ interface PromoCode {
               <small>{{ bookService.books().length }} titles available in storefront catalog</small>
             </div>
             <div class="header-btns">
-              <button class="btn btn-maroon btn-sm" (click)="showAddModal = true">＋ Add New Title 📚</button>
+              <a class="btn btn-maroon btn-sm" routerLink="/admin/books" [queryParams]="{ add: '1' }">＋ Add New Title 📚</a>
               <button class="btn btn-outline btn-sm" (click)="triggerBulkUpload()">Bulk Upload CSV ↗</button>
             </div>
           </div>
@@ -385,7 +390,7 @@ interface PromoCode {
           <div class="panel-header">
             <div>
               <h3>Warehouse Stock Levels & Replenishment</h3>
-              <small>Central warehouse: Mylapore Depot</small>
+              <small>Raga Books location: Keelkattalai, Chennai</small>
             </div>
             <button class="btn btn-maroon btn-sm" (click)="restockAllLow()">Replenish All Low Stock 📦</button>
           </div>
@@ -873,7 +878,7 @@ interface PromoCode {
                           @if (slide.bookSubtitle && slide.bookSubtitle !== slide.bookTitle) {
                             <div class="muted" style="font-size: 11px;">{{ slide.bookSubtitle }}</div>
                           }
-                          <small class="muted">₹{{ Math.round(slide.bookPricePaise / 100) }} · {{ slide.bookAuthor || 'BookHaven' }}</small>
+                          <small class="muted">₹{{ Math.round(slide.bookPricePaise / 100) }} · {{ slide.bookAuthor || 'Raga Books' }}</small>
                         </div>
                       </div>
                     </td>
@@ -1019,62 +1024,6 @@ interface PromoCode {
   </main>
 </div>
 
-<!-- ═══════════ ADD BOOK MODAL ═══════════ -->
-@if (showAddModal) {
-  <div class="modal-backdrop" (click)="showAddModal = false">
-    <div class="admin-modal-card" (click)="$event.stopPropagation()">
-      <div class="modal-head">
-        <h3>Publish New Title to Catalogue</h3>
-        <button class="close-btn" (click)="showAddModal = false">✕</button>
-      </div>
-
-      <form (ngSubmit)="submitBook()">
-        <div class="form-grid-2">
-          <label>Title (English) *
-            <input class="form-control" [(ngModel)]="newBookForm.title" name="title" required />
-          </label>
-          <label>Title (Tamil)
-            <input class="form-control" [(ngModel)]="newBookForm.titleTamil" name="titleTamil" />
-          </label>
-        </div>
-
-        <div class="form-grid-2">
-          <label>Author *
-            <input class="form-control" [(ngModel)]="newBookForm.author" name="author" required />
-          </label>
-          <label>Publisher *
-            <input class="form-control" [(ngModel)]="newBookForm.publisher" name="publisher" required />
-          </label>
-        </div>
-
-        <div class="form-grid-3">
-          <label>Selling Price (₹) *
-            <input class="form-control" type="number" [(ngModel)]="newBookForm.price" name="price" required />
-          </label>
-          <label>MRP (₹) *
-            <input class="form-control" type="number" [(ngModel)]="newBookForm.mrp" name="mrp" required />
-          </label>
-          <label>Stock Count *
-            <input class="form-control" type="number" [(ngModel)]="newBookForm.stock" name="stock" required />
-          </label>
-        </div>
-
-        <div style="margin-bottom: 16px;">
-          <label style="font-size: 11px; font-weight: 700; color: #334155; display: block; margin-bottom: 6px;">
-            Book Courier Weight (e.g. 200g, 500g, 1000g, 1kg) *
-            <input class="form-control" [(ngModel)]="newBookForm.weight" name="weight" placeholder="e.g. 500g or 1kg" style="margin-top: 4px;" />
-          </label>
-          <small style="color: #64748b; font-size: 10px;">Used to automatically compute courier weight slabs and destination charges.</small>
-        </div>
-
-        <div class="modal-btns">
-          <button class="btn btn-maroon" type="submit">Publish to Storefront</button>
-          <button class="btn btn-outline" type="button" (click)="showAddModal = false">Cancel</button>
-        </div>
-      </form>
-    </div>
-  </div>
-}
 `,
   styles: [`
     .admin-app-layout { display: flex; min-height: 100vh; background: #f1f5f9; }
@@ -1106,6 +1055,7 @@ interface PromoCode {
     }
     .nav-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
     .nav-item.active { background: #1f2937; color: #fff; border-left: 3px solid #c69b62; }
+    .master-nav-link { text-decoration: none; }
     .nav-icon { font-size: 16px; }
     .nav-badge { margin-left: auto; background: #3b82f6; color: #fff; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 10px; }
     .nav-badge.warn { background: #ea580c; }
@@ -1264,26 +1214,12 @@ export class AdminDashboardComponent implements OnInit {
   });
 
   activeTab: AdminTab = 'dashboard';
-  showAddModal = false;
 
   kpiData = {
     grossSales: '₹0',
     totalOrders: '0 Orders',
     pendingOrders: '0 Active',
     lowStock: '0 Alerts'
-  };
-
-  newBookForm: Partial<Book> = {
-    title: '',
-    titleTamil: '',
-    author: '',
-    publisher: 'BookHaven Heritage Press',
-    price: 350,
-    mrp: 450,
-    stock: 25,
-    weight: '350g',
-    language: 'Tamil',
-    category: 'Tamil Fiction'
   };
 
   salesChartData: Array<{ day: string; tamilHeight: number; worldHeight: number; tamilVal: string; worldVal: string }> = [];
@@ -1445,7 +1381,7 @@ export class AdminDashboardComponent implements OnInit {
             .filter((b: any) => (b.quantityOnHand ?? 20) <= 15)
             .map((b: any) => ({
               title: b.title,
-              publisher: b.publisherName || 'BookHaven Publisher',
+              publisher: b.publisherName || 'Raga Books Publisher',
               alertCount: Math.max(1, 20 - (b.quantityOnHand ?? 0)),
               urgency: (b.quantityOnHand ?? 0) === 0 ? 'High' : 'Medium'
             }));
@@ -1874,46 +1810,4 @@ export class AdminDashboardComponent implements OnInit {
     this.toast.show('CMS storefront policies and store hours successfully updated!', 'success');
   }
 
-  submitBook() {
-    if (!this.newBookForm.title || !this.newBookForm.author) return;
-    const titleSnapshot = this.newBookForm.title;
-    const slug = (titleSnapshot || 'book').toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-    const pricePaise = (this.newBookForm.price || 350) * 100;
-    const mrpPaise = (this.newBookForm.mrp || 450) * 100;
-    const toastId = this.toast.loading(`Publishing "${titleSnapshot}"...`);
-
-    this.adminService.createBook({
-      title: titleSnapshot,
-      subtitle: this.newBookForm.titleTamil || null,
-      slug,
-      languageCode: 'ta',
-      format: 'paperback',
-      pricePaise,
-      mrpPaise,
-      status: 'active',
-      authorIds: [],
-      categoryIds: []
-    }).subscribe({
-      next: (res) => {
-        this.bookService.refreshCatalog();
-        this.toast.resolve(toastId, this.toast.extractSuccessMessage(res, `"${titleSnapshot}" published live to storefront!`), 'success');
-        this.showAddModal = false;
-      },
-      error: (err) => {
-        this.toast.resolve(toastId, this.toast.extractErrorMessage(err, 'Failed to publish book.'), 'error');
-      }
-    });
-    this.newBookForm = {
-      title: '',
-      titleTamil: '',
-      author: '',
-      publisher: 'BookHaven Heritage Press',
-      price: 350,
-      mrp: 450,
-      stock: 25,
-      weight: '350g',
-      language: 'Tamil',
-      category: 'Tamil Fiction'
-    };
-  }
 }

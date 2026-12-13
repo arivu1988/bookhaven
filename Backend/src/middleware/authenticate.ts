@@ -24,7 +24,7 @@ export const authenticate: RequestHandler = (req, _res, next) => {
     req.user = { id, role: payload.role };
     next();
   } catch {
-    next(new HttpError(401, 'Invalid or expired access token', 'UNAUTHORIZED'));
+    next(new HttpError(401, 'Your session has expired. Please sign in again.', 'SESSION_EXPIRED'));
   }
 };
 

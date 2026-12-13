@@ -24,6 +24,13 @@ router.get('/storefront/shelves', asyncHandler(async (_req, res) => {
   res.json({ items });
 }));
 
+router.get('/book-facets', asyncHandler(async (_req, res) => {
+  const [rows] = await pool.execute<RowDataPacket[]>(
+    "SELECT DISTINCT language_code AS code FROM books WHERE status = 'active' ORDER BY language_code"
+  );
+  res.json({ languages: rows.map(row => row.code) });
+}));
+
 router.get('/books', asyncHandler(async (req, res) => {
   const page = parsePositiveInt(req.query.page, 1, 100000);
   const limit = parsePositiveInt(req.query.limit, 24, 100);
@@ -38,22 +45,26 @@ router.get('/books', asyncHandler(async (req, res) => {
     return Number(value);
   };
 
+  const languageAliases: Record<string, string> = {
+    tamil: 'ta', english: 'en', malayalam: 'ml', hindi: 'hi', sanskrit: 'sa', telugu: 'te',
+    kannada: 'kn', bengali: 'bn', marathi: 'mr', urdu: 'ur'
+  };
+
   if (typeof req.query.q === 'string' && req.query.q.trim()) {
     where.push('(b.title LIKE ? OR b.subtitle LIKE ? OR b.description LIKE ? OR b.isbn13 LIKE ? OR ' +
       'b.edition LIKE ? OR b.format LIKE ? OR b.language_code LIKE ? OR ' +
-      'CAST(b.page_count AS CHAR) LIKE ? OR CAST(YEAR(b.publication_date) AS CHAR) LIKE ? OR EXISTS (' +
+      'CAST(b.page_count AS CHAR) LIKE ? OR CAST(YEAR(b.publication_date) AS CHAR) LIKE ? OR ' +
+      'CAST(b.price_paise AS CHAR) LIKE ? OR CAST(b.mrp_paise AS CHAR) LIKE ? OR ' +
+      'CAST(ROUND(b.price_paise / 100, 2) AS CHAR) LIKE ? OR b.language_code = ? OR EXISTS (' +
       'SELECT 1 FROM book_authors ba JOIN authors a ON a.id = ba.author_id ' +
       'WHERE ba.book_id = b.id AND a.name LIKE ?) OR EXISTS (' +
       'SELECT 1 FROM publishers fp WHERE fp.id = b.publisher_id AND fp.name LIKE ?) OR EXISTS (' +
       'SELECT 1 FROM book_categories fbc JOIN categories fc ON fc.id = fbc.category_id ' +
       'WHERE fbc.book_id = b.id AND fc.name LIKE ?))');
     const term = `%${req.query.q.trim().slice(0, 100)}%`;
-    values.push(term, term, term, term, term, term, term, term, term, term, term, term);
+    const languageSearch = languageAliases[req.query.q.trim().toLowerCase()] ?? '';
+    values.push(term, term, term, term, term, term, term, term, term, term, term, term, languageSearch, term, term, term);
   }
-  const languageAliases: Record<string, string> = {
-    tamil: 'ta', english: 'en', malayalam: 'ml', hindi: 'hi', sanskrit: 'sa', telugu: 'te',
-    kannada: 'kn', bengali: 'bn', marathi: 'mr', urdu: 'ur'
-  };
   if (req.query.language !== undefined &&
     (typeof req.query.language !== 'string' ||
       (!/^[a-zA-Z-]{2,10}$/.test(req.query.language) && !Object.hasOwn(languageAliases, req.query.language.trim().toLowerCase())))) {
@@ -68,11 +79,20 @@ router.get('/books', asyncHandler(async (req, res) => {
     where.push('EXISTS (SELECT 1 FROM publishers fp WHERE fp.id = b.publisher_id AND (fp.slug = ? OR fp.name = ?) AND fp.status = ?)');
     values.push(req.query.publisher.slice(0, 220), req.query.publisher.slice(0, 200), 'active');
   }
-  const categoryFilter = req.query.category ?? req.query.subject;
-  if (typeof categoryFilter === 'string') {
+  if (typeof req.query.author === 'string' && req.query.author.trim()) {
+    where.push('EXISTS (SELECT 1 FROM book_authors fa JOIN authors a ON a.id = fa.author_id ' +
+      'WHERE fa.book_id = b.id AND (a.slug = ? OR a.name = ?))');
+    values.push(req.query.author.slice(0, 220), req.query.author.slice(0, 200));
+  }
+  if (typeof req.query.category === 'string') {
     where.push('EXISTS (SELECT 1 FROM book_categories bc JOIN categories c ON c.id = bc.category_id ' +
       'WHERE bc.book_id = b.id AND (c.slug = ? OR c.name = ?) AND c.is_active = TRUE)');
-    values.push(categoryFilter.slice(0, 180), categoryFilter.slice(0, 160));
+    values.push(req.query.category.slice(0, 180), req.query.category.slice(0, 160));
+  }
+  if (typeof req.query.subject === 'string') {
+    where.push('EXISTS (SELECT 1 FROM book_categories sbc JOIN categories sc ON sc.id = sbc.category_id ' +
+      'WHERE sbc.book_id = b.id AND (sc.slug = ? OR sc.name = ?) AND sc.is_active = TRUE)');
+    values.push(req.query.subject.slice(0, 180), req.query.subject.slice(0, 160));
   }
   const minPrice = optionalPrice(req.query.minPrice, 'minPrice');
   const maxPrice = optionalPrice(req.query.maxPrice, 'maxPrice');
@@ -136,9 +156,9 @@ router.get('/books', asyncHandler(async (req, res) => {
       bookIds
     );
     const [categoryRows] = await pool.execute<(RowDataPacket & {
-      bookId: number; id: number; name: string; slug: string;
+      bookId: number; id: number; name: string; slug: string; parentId: number | null;
     })[]>(
-      `SELECT bc.book_id AS "bookId", c.id, c.name, c.slug
+      `SELECT bc.book_id AS "bookId", c.id, c.name, c.slug, c.parent_id AS "parentId"
        FROM book_categories bc JOIN categories c ON c.id = bc.category_id
        WHERE bc.book_id IN (${placeholders}) AND c.is_active = TRUE ORDER BY c.sort_order, c.name`,
       bookIds
@@ -197,8 +217,8 @@ router.get('/books/:slug', asyncHandler(async (req, res) => {
      WHERE ba.book_id = ? ORDER BY ba.sort_order, a.name`,
     [book.id]
   );
-  const [categories] = await pool.execute<(RowDataPacket & { id: string; name: string; slug: string })[]>(
-    `SELECT c.id, c.name, c.slug FROM book_categories bc
+  const [categories] = await pool.execute<(RowDataPacket & { id: string; name: string; slug: string; parentId: number | null })[]>(
+    `SELECT c.id, c.name, c.slug, c.parent_id AS "parentId" FROM book_categories bc
      JOIN categories c ON c.id = bc.category_id
      WHERE bc.book_id = ? AND c.is_active = TRUE ORDER BY c.sort_order, c.name`,
     [book.id]
@@ -290,8 +310,13 @@ router.get('/authors/:slug', asyncHandler(async (req, res) => {
 
 router.get('/categories', asyncHandler(async (_req, res) => {
   const [categories] = await pool.execute<RowDataPacket[]>(
-    `SELECT id, parent_id AS "parentId", name, slug, description, sort_order AS "sortOrder"
-     FROM categories WHERE is_active = TRUE ORDER BY sort_order, name`
+    `SELECT c.id, c.parent_id AS "parentId", c.name, c.slug, c.description,
+      c.sort_order AS "sortOrder", COUNT(DISTINCT b.id) AS "bookCount"
+     FROM categories c
+     JOIN book_categories bc ON bc.category_id = c.id
+     JOIN books b ON b.id = bc.book_id AND b.status = 'active'
+     WHERE c.is_active = TRUE
+     GROUP BY c.id ORDER BY c.sort_order, c.name`
   );
   res.json({ items: categories });
 }));

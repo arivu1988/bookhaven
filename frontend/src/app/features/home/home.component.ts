@@ -53,7 +53,7 @@ import { Book } from '../../core/models/book.model';
                 </span>
               </h1>
               <p class="hero-paragraph">
-                {{ slide.description || slide.bookDescription || ('Featuring ' + slide.bookTitle + (slide.bookAuthor ? ' by ' + slide.bookAuthor : '') + ' — curated in our BookHaven showcase.') }}
+                {{ slide.description || slide.bookDescription || ('Featuring ' + slide.bookTitle + (slide.bookAuthor ? ' by ' + slide.bookAuthor : '') + ' — curated in our Raga Books showcase.') }}
               </p>
               <div class="hero-cta-group">
                 <a [routerLink]="['/books', slide.bookSlug]" class="btn btn-gold btn-pill hero-btn">
@@ -121,8 +121,8 @@ import { Book } from '../../core/models/book.model';
                         <div class="cover-tamil-title">{{ slide.bookSubtitle || slide.bookTitle }}</div>
                         <div class="cover-en-title">{{ slide.bookTitle | uppercase }}</div>
                         <div class="cover-vol-badge">{{ slide.heading }}</div>
-                        <div class="cover-author">{{ slide.bookAuthor || 'BookHaven Featured Edition' }}</div>
-                        <div class="cover-footer-imprint">{{ (slide.bookPublisher || 'BOOKHAVEN HERITAGE CLASSICS') | uppercase }}</div>
+                        <div class="cover-author">{{ slide.bookAuthor || 'Raga Books Featured Edition' }}</div>
+                        <div class="cover-footer-imprint">{{ (slide.bookPublisher || 'RAGA BOOKS CLASSICS') | uppercase }}</div>
                       </div>
                     </div>
                     <div
@@ -188,7 +188,7 @@ import { Book } from '../../core/models/book.model';
             <span>LOADING FEATURED SHOWCASE...</span>
           </div>
           <h1 class="hero-heading">
-            BookHaven
+            Raga Books
             <span class="heading-italic">Curated Literary Editions</span>
           </h1>
         </div>
@@ -204,7 +204,7 @@ import { Book } from '../../core/models/book.model';
             <span>CURATED TAMIL &amp; WORLD LITERATURE</span>
           </div>
           <h1 class="hero-heading">
-            BookHaven
+            Raga Books
             <span class="heading-italic">Stories Worth Keeping</span>
           </h1>
           <p class="hero-paragraph">
@@ -266,7 +266,7 @@ import { Book } from '../../core/models/book.model';
 </div>
 
 <div class="container">
-  <app-shelf-carousel title="Trending Now Across India" [books]="trending" viewAllLink="/books"></app-shelf-carousel>
+  <app-shelf-carousel title="Discover More Books" [books]="trending" viewAllLink="/books"></app-shelf-carousel>
 </div>
 
 <!-- ═══════════ EDITORIAL STORYTELLING BANNER ═══════════ -->
@@ -274,28 +274,28 @@ import { Book } from '../../core/models/book.model';
   <div class="container editorial-inner">
     <div class="editorial-visual">
       <div class="editorial-img-wrap">
-        <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1000&auto=format&fit=crop&q=85" alt="Bookhaven quiet library shelves" class="editorial-img">
-        <div class="editorial-badge">EST. 2024 · CHENNAI</div>
+        <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1000&auto=format&fit=crop&q=85" alt="Books arranged on library shelves" class="editorial-img">
+        <div class="editorial-badge">RAGA BOOKS · CHENNAI</div>
       </div>
     </div>
     <div class="editorial-content">
       <div class="eyebrow" style="color: var(--gold-light);">OUR LITERARY PHILOSOPHY</div>
       <h2 class="editorial-heading">For every reader,<br><em>a sanctuary to belong.</em></h2>
       <p class="editorial-body">
-        BookHaven is rooted in the belief that books are not mere commercial goods, but living vessels of cultural memory. We bridge ancient Sangam verses with contemporary post-modern Tamil prose and award-winning international fiction.
+        Explore Tamil literature and translated works alongside books in other languages. Search the catalogue by title, author, subject, publisher, language, or ISBN.
       </p>
       <div class="editorial-perks">
         <div class="perk-item">
           <span class="perk-check">✓</span>
-          <span>Authentic publisher-certified editions</span>
+          <span>Book and edition details in one place</span>
         </div>
         <div class="perk-item">
           <span class="perk-check">✓</span>
-          <span>Bilingual annotations & academic footnotes</span>
+          <span>Browse books by author, publisher, and subject</span>
         </div>
         <div class="perk-item">
           <span class="perk-check">✓</span>
-          <span>Carefully packed with archival protective mailers</span>
+          <span>Delivery choices are shown during checkout</span>
         </div>
       </div>
       <a routerLink="/books" class="btn btn-gold btn-pill" style="margin-top: 24px;">
@@ -313,7 +313,7 @@ import { Book } from '../../core/models/book.model';
       <h2 class="section-title">Author Spotlight</h2>
       <div class="gold-rule"></div>
     </div>
-    <a routerLink="/authors" class="view-all-link">All 240+ Authors ↗</a>
+    <a routerLink="/authors" class="view-all-link">Browse Authors ↗</a>
   </div>
 
   <div class="author-grid" *ngIf="authors.length > 0; else noAuthors">
@@ -351,7 +351,7 @@ import { Book } from '../../core/models/book.model';
 <!-- ═══════════ AWARD WINNING SHELF ═══════════ -->
 <div class="section-alt">
   <div class="container">
-    <app-shelf-carousel title="Sahitya Akademi & Award Winners" [books]="awardWinning" viewAllLink="/books"></app-shelf-carousel>
+    <app-shelf-carousel title="Books to Explore" [books]="awardWinning" viewAllLink="/books"></app-shelf-carousel>
   </div>
 </div>
 
@@ -408,7 +408,7 @@ import { Book } from '../../core/models/book.model';
     <blockquote class="quote-text">
       A reader lives a thousand lives before he dies. The man who never reads lives only one.
     </blockquote>
-    <div class="quote-author">— GEORGE R.R. MARTIN &nbsp;·&nbsp; A BOOKHAVEN READING NOTE</div>
+    <div class="quote-author">— GEORGE R.R. MARTIN &nbsp;·&nbsp; A RAGA BOOKS READING NOTE</div>
   </div>
 </section>
 
@@ -437,7 +437,7 @@ import { Book } from '../../core/models/book.model';
         <span>I agree to the <a routerLink="/privacy">Privacy Policy</a> and consent to receiving reading recommendations.</span>
       </label>
       <div class="news-success" *ngIf="newsletterSent()">
-        ✓ Welcome to BookHaven! Check your inbox for the welcome gift.
+        ✓ Welcome to Raga Books! Check your inbox for the welcome gift.
       </div>
     </form>
   </div>
@@ -1693,8 +1693,8 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   get allBooks(): Book[] { return this.svc.books(); }
   get newReleases(): Book[] { return this.allBooks.slice(0, 5); }
-  get trending(): Book[] { return [...this.allBooks].sort((a, b) => b.reviews - a.reviews).slice(0, 5); }
-  get awardWinning(): Book[] { return [...this.allBooks].sort((a, b) => b.rating - a.rating).slice(0, 5); }
+  get trending(): Book[] { return this.allBooks.slice(0, 5); }
+  get awardWinning(): Book[] { return this.allBooks.slice(5, 10); }
   get pickedForYou(): Book[] { return this.allBooks.slice(1, 6); }
   get recentBooks(): Book[] { return this.cart.recentlyViewed(); }
 
@@ -1817,7 +1817,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       return;
     }
     this.newsletterSent.set(true);
-    this.toast.show('Welcome to BookHaven Guild! Confirmation sent to your inbox.', 'success');
+    this.toast.show('Welcome to Raga Books Guild! Confirmation sent to your inbox.', 'success');
     this.newsletterEmail = '';
   }
 }

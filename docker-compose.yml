@@ -1,4 +1,24 @@
 services:
+  mysql:
+    image: mysql:8.0
+    container_name: raga-books-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: bookhaven
+      MYSQL_USER: bookhaven_app
+      MYSQL_PASSWORD: bookhaven_local_dev_only
+      MYSQL_ROOT_PASSWORD: bookhaven_root_local_dev_only
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - bookhaven_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ubookhaven_app", "-pbookhaven_local_dev_only"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  # Legacy database service retained for existing local setups; the current API uses MySQL.
   postgres:
     image: postgres:16-alpine
     container_name: bookhaven-postgres
@@ -17,4 +37,5 @@ services:
       timeout: 5s
       retries: 10
 volumes:
+  bookhaven_mysql_data:
   bookhaven_pgdata:

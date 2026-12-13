@@ -19,7 +19,7 @@ import { FormsModule } from '@angular/forms';
             </div>
             <div class="trust-info">
               <span class="trust-title">Secure Checkout</span>
-              <span class="trust-sub">256-bit encrypted SSL</span>
+              <span class="trust-sub">Protected payment checkout</span>
             </div>
           </div>
 
@@ -30,8 +30,8 @@ import { FormsModule } from '@angular/forms';
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
             </div>
             <div class="trust-info">
-              <span class="trust-title">7-Day Return Care</span>
-              <span class="trust-sub">Hassle-free replacements</span>
+              <span class="trust-title">Reader Support</span>
+              <span class="trust-sub">Contact our support team</span>
             </div>
           </div>
 
@@ -42,8 +42,8 @@ import { FormsModule } from '@angular/forms';
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
             </div>
             <div class="trust-info">
-              <span class="trust-title">Free Express Shipping</span>
-              <span class="trust-sub">Orders above ₹2,000 in India</span>
+              <span class="trust-title">Delivery Choices</span>
+              <span class="trust-sub">Review options and charges at checkout</span>
             </div>
           </div>
 
@@ -54,8 +54,8 @@ import { FormsModule } from '@angular/forms';
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
             </div>
             <div class="trust-info">
-              <span class="trust-title">73,000+ Verified Titles</span>
-              <span class="trust-sub">Direct publisher stock</span>
+              <span class="trust-title">Book Catalogue</span>
+              <span class="trust-sub">Browse by author, subject, language, and publisher</span>
             </div>
           </div>
         </div>
@@ -68,26 +68,12 @@ import { FormsModule } from '@angular/forms';
           <div class="footer-brand-col">
             <div class="footer-brand">
               <div class="brand-badge">ப</div>
-              <span class="brand-text">bookhaven</span>
+              <span class="brand-text">Raga Books</span>
             </div>
-            <p class="brand-tagline">Tamil Online Bookstore & World Literature • Est. 2024</p>
+            <p class="brand-tagline">Tamil Books & World Literature</p>
             <p class="brand-desc">
-              Curating over 73,000+ timeless titles in Tamil, English, Malayalam and more. Dedicated to preserving the printed word and connecting readers worldwide.
+              Discover books across Tamil, English, Malayalam, and more. Search by title, author, publisher, subject, or language.
             </p>
-            <div class="social-row">
-              <a href="https://facebook.com" target="_blank" rel="noopener" class="social-circle" aria-label="Facebook">
-                <span>f</span>
-              </a>
-              <a href="https://instagram.com" target="_blank" rel="noopener" class="social-circle" aria-label="Instagram">
-                <span>📷</span>
-              </a>
-              <a href="https://twitter.com" target="_blank" rel="noopener" class="social-circle" aria-label="Twitter">
-                <span>𝕏</span>
-              </a>
-              <a href="https://wa.me/919876543210" target="_blank" rel="noopener" class="social-circle" aria-label="WhatsApp">
-                <span>💬</span>
-              </a>
-            </div>
           </div>
 
           <!-- Col 2: Explore Catalog -->
@@ -96,15 +82,12 @@ import { FormsModule } from '@angular/forms';
               <span class="col-gold"></span> Explore
             </h4>
             <ul class="col-list">
-              <li><a routerLink="/books" class="col-link">All 73,000+ Books</a></li>
-              <li><a routerLink="/books" [queryParams]="{genre:'tamil-fiction'}" class="col-link">Tamil Fiction & Novels</a></li>
-              <li><a routerLink="/books" [queryParams]="{genre:'world-literature'}" class="col-link">World Literature</a></li>
-              <li><a routerLink="/books" [queryParams]="{age:'children'}" class="col-link">Children's Books</a></li>
+              <li><a routerLink="/books" class="col-link">Browse Books</a></li>
               <li><a routerLink="/gift-cards" class="col-link">🎁 Literary Gift Cards</a></li>
               <li><a routerLink="/offers" class="col-link">🏷 Combo Offers & Packs</a></li>
               <li><a routerLink="/authors" class="col-link">Featured Authors</a></li>
               <li><a routerLink="/publishers" class="col-link">Publishing Houses</a></li>
-              <li><a routerLink="/books" [queryParams]="{filter:'new-arrivals'}" class="col-link">New Arrivals 2026</a></li>
+              <li><a routerLink="/books" [queryParams]="{sort:'newest'}" class="col-link">New Arrivals</a></li>
             </ul>
           </div>
 
@@ -114,13 +97,13 @@ import { FormsModule } from '@angular/forms';
               <span class="col-gold"></span> Reader Care
             </h4>
             <ul class="col-list">
-              <li><a routerLink="/about" class="col-link">About BookHaven</a></li>
+              <li><a routerLink="/about" class="col-link">About Raga Books</a></li>
               <li><a routerLink="/delivery" class="col-link">Delivery & Postage Policy</a></li>
               <li><a routerLink="/returns" class="col-link">Returns & Refunds</a></li>
               <li><a routerLink="/international-shipping" class="col-link">Diaspora International Shipping</a></li>
               <li><a routerLink="/account" class="col-link">My Account & Shelf</a></li>
               <li><a routerLink="/account/orders" class="col-link">Track Your Order</a></li>
-              <li><a routerLink="/contact" class="col-link">Mylapore Store Location</a></li>
+              <li><a routerLink="/contact" class="col-link">Keelkattalai Store Address</a></li>
               <li><a routerLink="/privacy" class="col-link">Privacy & Cookies</a></li>
               <li><a routerLink="/terms" class="col-link">Terms & Conditions</a></li>
             </ul>
@@ -138,7 +121,7 @@ import { FormsModule } from '@angular/forms';
                 <input
                   type="email"
                   class="news-field"
-                  placeholder="reader@bookhaven.in"
+                  placeholder="you@example.com"
                   [(ngModel)]="email"
                   name="email"
                   required
@@ -158,10 +141,14 @@ import { FormsModule } from '@angular/forms';
                 <span class="wa-dot">●</span>
                 <div>
                   <span class="wa-title">WhatsApp Curator Help</span>
-                  <span class="wa-time">Mon–Sat, 11am–6pm IST</span>
+                  <span class="wa-time">+91 91766 51806</span>
                 </div>
               </div>
-              <a href="https://wa.me/919876543210" target="_blank" rel="noopener" class="wa-btn">Chat ↗</a>
+              <a href="https://wa.me/919176651806" target="_blank" rel="noopener" class="wa-btn">Chat ↗</a>
+            </div>
+            <div class="support-contact">
+              <a href="tel:+919176651806">+91 91766 51806</a>
+              <a href="mailto:support@ragabooks.in">support@ragabooks.in</a>
             </div>
           </div>
         </div>
@@ -170,7 +157,7 @@ import { FormsModule } from '@angular/forms';
       <!-- Copyright Bottom Bar -->
       <div class="footer-bottom">
         <div class="bottom-container">
-          <span class="bottom-copy">© 2026 BookHaven Storefront. All rights reserved. Crafted for book lovers.</span>
+          <span class="bottom-copy">© 2027 Raga Books | Owned by Ashok | Developed by AS Tech Solutions.</span>
           <div class="bottom-links">
             <a routerLink="/about" class="bot-link">About</a>
             <span class="bot-sep">·</span>
@@ -445,6 +432,9 @@ import { FormsModule } from '@angular/forms';
       transition: background .2s;
     }
     .wa-btn:hover { background: #16a34a; }
+    .support-contact { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; font-size: 12px; }
+    .support-contact a { color: #ede4d6; text-decoration: none; }
+    .support-contact a:hover { color: var(--gold-light); }
 
     /* Footer Bottom */
     .footer-bottom {
@@ -488,6 +478,7 @@ import { FormsModule } from '@angular/forms';
   `]
 })
 export class FooterComponent {
+  readonly currentYear = new Date().getFullYear();
   email = '';
   privacyConsent = true;
   subscribed = signal(false);

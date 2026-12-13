@@ -135,7 +135,7 @@ import { Book } from '../../core/models/book.model';
               <label class="toggle-row">
                 <input type="checkbox" [checked]="cart.useWallet()" (change)="cart.useWallet.set(!cart.useWallet())" />
                 <div>
-                  <b>Use BookHaven Wallet</b>
+                  <b>Use Raga Books Wallet</b>
                   <small>Available Credits: {{ cart.walletBalance() | currency:'INR':'symbol':'1.0-0' }}</small>
                 </div>
               </label>
@@ -215,9 +215,9 @@ import { Book } from '../../core/models/book.model';
 
             <!-- TRUST GUARANTEES -->
             <div class="summary-trust">
-              <div class="trust-point">🔒 Bank-grade 256-bit SSL encrypted checkout</div>
-              <div class="trust-point">↩️ 7-day hassle-free replacement policy</div>
-              <div class="trust-point">📚 Authentic publisher prints guaranteed</div>
+              <div class="trust-point">🔒 Payment is handled through the configured checkout provider</div>
+              <div class="trust-point">↩️ Contact support for order and return questions</div>
+              <div class="trust-point">📚 Book edition details are shown on each listing</div>
             </div>
 
           </div>
@@ -368,7 +368,7 @@ export class CartComponent implements OnInit {
     this.popularBooks = this.bookService.books().slice(0, 5);
   }
 
-  readonly fallbackCover = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='420' viewBox='0 0 300 420'%3E%3Crect width='300' height='420' fill='%23173329'/%3E%3Crect x='18' y='18' width='264' height='384' fill='none' stroke='%23c69b62' stroke-width='2'/%3E%3Ctext x='150' y='210' fill='%23c69b62' font-family='serif' font-size='28' text-anchor='middle'%3EBookHaven%3C/text%3E%3C/svg%3E";
+  readonly fallbackCover = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='420' viewBox='0 0 300 420'%3E%3Crect width='300' height='420' fill='%23173329'/%3E%3Crect x='18' y='18' width='264' height='384' fill='none' stroke='%23c69b62' stroke-width='2'/%3E%3Ctext x='150' y='210' fill='%23c69b62' font-family='serif' font-size='28' text-anchor='middle'%3ERaga Books%3C/text%3E%3C/svg%3E";
 
   onImgError(event: Event): void {
     const img = event.target as HTMLImageElement;

@@ -13,7 +13,7 @@ const errorResponse = {
 export const openApiSpec = {
   openapi: '3.0.3',
   info: {
-    title: 'BookHaven API',
+    title: 'Raga Books API',
     version: '1.0.0',
     description: 'Storefront, customer account, order, and admin APIs. Prices are integer paise. Get an access token from POST /auth/login; never use JWT_SECRET as a bearer token.'
   },
@@ -24,16 +24,20 @@ export const openApiSpec = {
   ],
   paths: {
     '/auth/register': { post: { tags: ['Auth'], summary: 'Register a customer account', requestBody: jsonBody({ $ref: '#/components/schemas/RegisterRequest' }), responses: { '201': { description: 'Customer created; returns user and accessToken' }, '409': { description: 'Email already exists' }, default: errorResponse } } },
-    '/auth/login': { post: { tags: ['Auth'], summary: 'Sign in and get an access token', requestBody: jsonBody({ $ref: '#/components/schemas/LoginRequest' }), responses: { '200': { description: 'Returns user and accessToken' }, '401': { description: 'Invalid credentials' }, default: errorResponse } } },
+    '/auth/login': { post: { tags: ['Auth'], summary: 'Sign in and get an access token; sets an HttpOnly refresh cookie', requestBody: jsonBody({ $ref: '#/components/schemas/LoginRequest' }), responses: { '200': { description: 'Returns user and accessToken and sets a refresh cookie' }, '401': { description: 'Invalid credentials' }, default: errorResponse } } },
+    '/auth/refresh': { post: { tags: ['Auth'], summary: 'Refresh the access token using the HttpOnly refresh cookie', responses: { '200': { description: 'Returns a new access token and rotates the refresh cookie' }, '401': { description: 'Refresh session expired' }, default: errorResponse } } },
+    '/auth/logout': { post: { tags: ['Auth'], summary: 'Clear the refresh session cookie', responses: { '204': { description: 'Signed out' } } } },
     '/auth/me': { get: { tags: ['Auth'], summary: 'Get the signed-in user', security: bearer, responses: { '200': { description: 'User profile' }, '401': errorResponse } } },
     '/storefront/settings': { get: { tags: ['Storefront'], summary: 'Read public store contact and shipping settings', responses: { '200': { description: 'Store settings; freeShipThresholdPaise is in paise' } } } },
     '/storefront/shelves': { get: { tags: ['Storefront'], summary: 'List enabled homepage shelves', responses: { '200': { description: 'Enabled shelf configuration' } } } },
+    '/book-facets': { get: { tags: ['Storefront'], summary: 'List languages used by active books', responses: { '200': { description: 'Distinct active book languages' } } } },
     '/books': { get: { tags: ['Storefront'], summary: 'Search and list active books', parameters: [
       { name: 'q', in: 'query', description: 'Search title, subtitle, description, ISBN, author, translator, publisher, category/subject, edition, format, language code, page count, or publication year.', schema: { type: 'string' } },
       { name: 'language', in: 'query', description: 'ISO code (ta) or common language name (Tamil).', schema: { type: 'string' } },
       { name: 'publisher', in: 'query', description: 'Publisher slug or exact name.', schema: { type: 'string' } },
+      { name: 'author', in: 'query', description: 'Author slug or exact name.', schema: { type: 'string' } },
       { name: 'category', in: 'query', description: 'Category slug or exact name.', schema: { type: 'string' } },
-      { name: 'subject', in: 'query', description: 'Alias for category.', schema: { type: 'string' } },
+      { name: 'subject', in: 'query', description: 'Subject slug or exact name; can be combined with category.', schema: { type: 'string' } },
       { name: 'minPrice', in: 'query', description: 'Paise', schema: { type: 'integer' } }, { name: 'maxPrice', in: 'query', description: 'Paise', schema: { type: 'integer' } },
       { name: 'inStock', in: 'query', schema: { type: 'boolean' } }, { name: 'sort', in: 'query', schema: { type: 'string', enum: ['newest', 'price_asc', 'price_desc', 'title'] } },
       { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } }, { name: 'limit', in: 'query', schema: { type: 'integer', default: 24, maximum: 100 } }
@@ -85,6 +89,10 @@ export const openApiSpec = {
       get: { tags: ['Admin'], summary: 'List all books including drafts', security: bearer, parameters: [{ name: 'page', in: 'query', schema: { type: 'integer', default: 1 } }, { name: 'limit', in: 'query', schema: { type: 'integer', default: 50, maximum: 100 } }], responses: { '200': { description: 'Book list and pagination' }, default: errorResponse } },
       post: { tags: ['Admin'], summary: 'Create a book', security: bearer, requestBody: jsonBody({ $ref: '#/components/schemas/BookInput' }), responses: { '201': { description: 'Book created' }, default: errorResponse } }
     },
+    '/admin/customers': { get: { tags: ['Admin'], summary: 'Search and list customers with lifetime order totals', security: bearer, parameters: [
+      { name: 'q', in: 'query', schema: { type: 'string' } }, { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+      { name: 'limit', in: 'query', schema: { type: 'integer', default: 50, maximum: 100 } }
+    ], responses: { '200': { description: 'Customer list and pagination' }, default: errorResponse } } },
     '/admin/books/import': { post: { tags: ['Admin'], summary: 'Import 1–500 books from CSV', description: 'Send raw CSV text. Required headers: title,slug,languageCode,pricePaise,stockQuantity. Optional: isbn13,format,description,coverImageUrl,mrpPaise,publisherSlug.', security: bearer, requestBody: { required: true, content: { 'text/csv': { schema: { type: 'string', example: 'title,slug,languageCode,pricePaise,stockQuantity\nSample Book,sample-book,en,29900,10' } } } }, responses: { '201': { description: 'Imported count' }, default: errorResponse } } },
     '/admin/books/{id}': { patch: { tags: ['Admin'], summary: 'Update book fields and author/category links', security: bearer, parameters: [idParam], requestBody: jsonBody({ $ref: '#/components/schemas/BookPatch' }), responses: { '200': { description: 'Book updated' }, default: errorResponse } } },
     '/admin/books/{id}/inventory': { put: { tags: ['Admin'], summary: 'Set on-hand stock', security: bearer, parameters: [idParam], requestBody: jsonBody({ type: 'object', required: ['quantityOnHand'], properties: { quantityOnHand: { type: 'integer', minimum: 0, maximum: 1000000 } } }), responses: { '200': { description: 'Inventory updated' }, default: errorResponse } } },

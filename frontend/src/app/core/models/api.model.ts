@@ -22,6 +22,9 @@ export interface BackendBookSummary {
   format: string;
   edition: string | null;
   pageCount: number | null;
+  publicationDate?: string | null;
+  publicationYear?: number | null;
+  translatedBy?: string | null;
   coverImageUrl: string | null;
   pricePaise: number;
   mrpPaise: number | null;
@@ -29,6 +32,8 @@ export interface BackendBookSummary {
   publisherName: string | null;
   publisherSlug: string | null;
   availableQuantity: number;
+  authors?: Array<{ id: number | string; name: string; slug: string; authorRole: string }>;
+  categories?: Array<{ id: number | string; name: string; slug: string; parentId?: number | null }>;
   weight?: string | null;
   weightGrams?: number | null;
 }
@@ -46,6 +51,7 @@ export interface BackendBookDetail extends BackendBookSummary {
     id: string | number;
     name: string;
     slug: string;
+    parentId?: number | null;
   }>;
 }
 
@@ -68,6 +74,7 @@ export interface BackendPublisher {
   description: string | null;
   logoUrl: string | null;
   websiteUrl?: string | null;
+  status?: 'active' | 'inactive';
   bookCount?: number;
 }
 
@@ -87,6 +94,7 @@ export interface BackendCategory {
   slug: string;
   description: string | null;
   sortOrder: number;
+  isActive?: boolean;
 }
 
 export interface BackendReview {

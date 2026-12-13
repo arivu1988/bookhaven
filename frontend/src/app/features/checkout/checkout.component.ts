@@ -10,7 +10,7 @@ import { AccountService } from '../../core/services/account.service';
 import { BackendAddress } from '../../core/models/api.model';
 
 type Step = 1 | 2 | 3 | 4;
-type PaymentMethod = 'upi' | 'card' | 'netbanking' | 'cod' | 'bank_transfer';
+type PaymentMethod = 'upi' | 'card' | 'netbanking' | 'cod';
 type DeliveryOption = 'standard' | 'express' | 'international';
 
 @Component({
@@ -25,10 +25,10 @@ type DeliveryOption = 'standard' | 'express' | 'international';
     <div class="container head-flex">
       <a routerLink="/" class="min-brand">
         <span class="brand-glyph">ப</span>
-        <span class="brand-name">bookhaven</span>
+        <span class="brand-name">Raga Books</span>
       </a>
       <div class="secure-badge">
-        <span>🔒 Secure 256-bit Encrypted Checkout</span>
+        <span>🔒 Secure Checkout</span>
       </div>
       <a routerLink="/cart" class="back-cart-link">← Back to Bag</a>
     </div>
@@ -74,14 +74,13 @@ type DeliveryOption = 'standard' | 'express' | 'international';
               </div>
 
               <!-- SAVED ADDRESSES QUICK-PICK (FE-14 STEP 3) -->
-              <div class="saved-addr-bar">
-                <span class="addr-bar-title">Saved Address:</span>
-                <button type="button" class="addr-chip" (click)="selectSavedAddress('home')">
-                  🏠 Mylapore, Chennai (Default)
-                </button>
-                <button type="button" class="addr-chip" (click)="selectSavedAddress('office')">
-                  🏢 OMR IT Park, Chennai
-                </button>
+              <div class="saved-addr-bar" *ngIf="savedAddresses.length">
+                <span class="addr-bar-title">Saved Addresses:</span>
+                @for (address of savedAddresses; track address.id) {
+                  <button type="button" class="addr-chip" (click)="applyAddress(address)">
+                    {{ address.locality || address.city }} · {{ address.postalCode }}{{ address.isDefault ? ' (Default)' : '' }}
+                  </button>
+                }
               </div>
 
               <form (ngSubmit)="goToStep(2)" #addrForm="ngForm">
@@ -90,7 +89,7 @@ type DeliveryOption = 'standard' | 'express' | 'international';
                     <input class="form-control" [(ngModel)]="form.name" name="name" required placeholder="Srinivasan" />
                   </label>
                   <label>Phone Number *
-                    <input class="form-control" type="tel" [(ngModel)]="form.phone" name="phone" required placeholder="+91 98765 43210" />
+                    <input class="form-control" type="tel" [(ngModel)]="form.phone" name="phone" required placeholder="Your 10-digit mobile number" />
                   </label>
                 </div>
 
@@ -108,7 +107,7 @@ type DeliveryOption = 'standard' | 'express' | 'international';
                 </div>
 
                 <label>Street Address, Flat / House No. *
-                  <input class="form-control" [(ngModel)]="form.address" name="address" required placeholder="14, Temple Avenue, Mylapore" />
+                  <input class="form-control" [(ngModel)]="form.address" name="address" required placeholder="House number, street, and locality" />
                 </label>
 
                 <!-- GIFTING & PACKING SLIP OPTIONS (FE-23) -->
@@ -193,7 +192,7 @@ type DeliveryOption = 'standard' | 'express' | 'international';
           @if (currentStep === 3) {
             <div class="step-box">
               <h2>Select Payment Method</h2>
-              <p class="muted">All transactions are encrypted with RBI-approved 256-bit SSL protocols.</p>
+              <p class="muted">Online payments are handled by the configured payment provider.</p>
 
               <div class="payment-tabs">
                 <!-- UPI -->
@@ -249,30 +248,6 @@ type DeliveryOption = 'standard' | 'express' | 'international';
                   </label>
                 </div>
 
-                <!-- BANK ACCOUNT DETAILS MODAL TRIGGER (FE-14 STEP 6) -->
-                <label class="pay-option" [class.active]="paymentType === 'bank_transfer'">
-                  <input type="radio" [(ngModel)]="paymentType" name="pay" value="bank_transfer" />
-                  <div>
-                    <b>Direct Bank Transfer (NEFT / IMPS / RTGS)</b>
-                    <small>Manual transfer to BookHaven bookstore bank account</small>
-                  </div>
-                </label>
-              </div>
-
-              <!-- BANK ACCOUNT DETAILS MODAL (FE-14 STEP 6) -->
-              <div class="bank-details-box" *ngIf="paymentType === 'bank_transfer'">
-                <h4>🏛 BookHaven Official Bank Account</h4>
-                <div class="bank-grid">
-                  <div><small>ACCOUNT NAME</small><b>BookHaven Bookstore LLP</b></div>
-                  <div><small>BANK</small><b>ICICI Bank, Mylapore Branch</b></div>
-                  <div><small>ACCOUNT NUMBER</small><b>001805012399</b></div>
-                  <div><small>IFSC CODE</small><b>ICIC0000018</b></div>
-                  <div><small>UPI ID</small><b>bookhaven&#64;icici</b></div>
-                </div>
-                <label style="margin-top: 14px; display: block; font-size: 11px; font-weight: 700;">
-                  Submit Transaction Reference / UTR Number:
-                  <input class="form-control" [(ngModel)]="bankReference" placeholder="e.g. UTR982348123" style="margin-top: 4px;" />
-                </label>
               </div>
 
               <div class="step-nav-btns" style="margin-top: 24px;">
@@ -350,7 +325,7 @@ type DeliveryOption = 'standard' | 'express' | 'international';
 
             <!-- GIFT CARD REDEMPTION FIELD (FE-23 STEP 4) -->
             <div class="gc-redeem-box">
-              <span class="gc-head">Redeem BookHaven Gift Card</span>
+              <span class="gc-head">Redeem Raga Books Gift Card</span>
               <div class="gc-form">
                 <input [(ngModel)]="giftCardCode" placeholder="Code (e.g. GIFT500)" />
                 <button (click)="redeemGiftCard()">APPLY</button>
@@ -412,7 +387,7 @@ type DeliveryOption = 'standard' | 'express' | 'international';
             <span class="promo-icon">🎁</span>
             <div>
               <b>Give ₹100, Get ₹100</b>
-              <p>Share BookHaven with your reading circle. They get ₹100 off their first order, you get ₹100 in credits.</p>
+              <p>Share Raga Books with your reading circle. They get ₹100 off their first order, you get ₹100 in credits.</p>
               <code>BH-READER99</code>
             </div>
           </div>
@@ -420,7 +395,7 @@ type DeliveryOption = 'standard' | 'express' | 'international';
             <span class="promo-icon">💌</span>
             <div>
               <b>Send a Literary Gift Card</b>
-              <p>Delight someone with a BookHaven digital gift card for birthdays, festivals, or book clubs.</p>
+              <p>Delight someone with a Raga Books digital gift card for birthdays, festivals, or book clubs.</p>
               <a routerLink="/gift-cards" class="text-link">Explore Gift Cards ↗</a>
             </div>
           </div>
@@ -578,7 +553,6 @@ export class CheckoutComponent implements OnInit {
   cardExp = '';
   cardCvv = '';
   codConfirmed = false;
-  bankReference = '';
   placingOrder = false;
 
   confirmedOrderNumber = '';
@@ -785,7 +759,7 @@ export class CheckoutComponent implements OnInit {
         if (permission === 'granted') {
           this.toast.show('Web Push & WhatsApp delivery alerts enabled for this order!', 'success');
         } else {
-          this.toast.show('WhatsApp order updates confirmed to ' + (this.form.phone || '+91 98765 43210'), 'success');
+          this.toast.show('WhatsApp order updates confirmed to ' + (this.form.phone || 'your phone number'), 'success');
         }
       }).catch(() => {
         this.toast.show('Subscribed to WhatsApp & push delivery alerts!', 'success');

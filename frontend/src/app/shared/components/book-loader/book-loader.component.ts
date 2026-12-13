@@ -64,7 +64,7 @@ import { LoadingService } from '../../../core/services/loading.service';
           </div>
 
           <div class="loader-copy">
-            <span class="loader-eyebrow">BOOKHAVEN SANCTUARY</span>
+            <span class="loader-eyebrow">RAGA BOOKS</span>
             <p class="loader-title">Turning the pages...</p>
             <div class="loader-gold-bar">
               <div class="loader-gold-shimmer"></div>

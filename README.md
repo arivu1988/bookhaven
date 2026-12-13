@@ -1,42 +1,41 @@
-# BookHaven — Editorial Digital Bookstore
+# Raga Books
 
-A full-stack bookstore starter inspired by the catalogue breadth and Tamil-literature focus of Panuval and CommonFolks. This is an original implementation, not a copy of either site's branding or source code.
+Raga Books storefront and administration application using Angular, a Node.js/Express API, and MySQL.
 
 ## Stack
-- Angular 20 standalone application, TypeScript, SCSS, Angular Signals, RxJS, Angular Router
-- Spring Boot 3.4 / Java 21 REST API
-- PostgreSQL (Docker Compose)
-- Spring Security/JWT integration point (demo auth endpoint clearly marked)
+- Angular 20 standalone application, TypeScript, SCSS, RxJS, Angular Router
+- Node.js 20+, Express, and TypeScript API in `Backend/`
+- MySQL 8 database
+- Access and refresh token authentication, protected admin API, catalog, cart, checkout, and orders
 
 ## Run locally
 
 ### Requirements
-- Node.js 20.19+ or 22.12+, npm
-- Java 21+, Maven 3.9+
-- Docker Desktop (optional, for PostgreSQL)
+- Node.js 20 or newer and npm
+- MySQL 8.0.16 or newer
 
-### 1. Start PostgreSQL
-```bash
-docker compose up -d postgres
+### Start the backend
+If you do not already have local MySQL, start the project database with `docker compose up -d mysql`. Copy `Backend/.env.example` to `Backend/.env`, set `DB_PASSWORD=bookhaven_local_dev_only` for this compose database, and set a private random `JWT_SECRET` of at least 32 characters. Then run:
+
+```powershell
+cd Backend
+npm ci
+npm run migrate
+npm run dev
 ```
 
-### 2. Start the API
-```bash
-cd backend
-mvn spring-boot:run
-```
-API: http://localhost:8080/api
-Health: http://localhost:8080/actuator/health
+The API is at `http://localhost:3000/api/v1`; health endpoints are `/health/live` and `/health/ready`.
 
-### 3. Start Angular
-```bash
+### Start the frontend
+In another PowerShell window, run:
+
+```powershell
 cd frontend
-npm install
+npm ci
 npm start
 ```
-Open http://localhost:4200
 
-The frontend has a local demo catalogue fallback so the storefront can be explored before the API is running. Set `apiUrl` in `frontend/src/environments/environment.ts` to change the API URL.
+Open `http://localhost:4200`. The local frontend API URL is configured in `frontend/src/environments/environment.ts`.
 
 ## Included screens
 - Storefront: home, catalogue/search/filter/sort, book details, cart, sign-in, account, author and publisher discovery
@@ -44,13 +43,13 @@ The frontend has a local demo catalogue fallback so the storefront can be explor
 - Responsive header/footer, reusable product cards, badges, rating, skeleton/loading and empty states
 
 ## Demo behaviour vs production requirements
-The catalogue and cart are usable with demo data. Checkout creates an order through the API when available; payment is intentionally a provider integration seam. Before production, configure a real identity provider or complete JWT issuance/refresh/revocation, payment gateway webhooks and server-side signature verification, email/SMS delivery, shipping provider, secrets management, rate limits, audit retention, backups, monitoring, privacy/consent and security testing. Never store card details in this application.
+Catalog and master data are read from the API. Seed data is for local development only; do not run `npm run seed` against production because the seed script replaces application data. Configure shipping/tax, payment provider, notification, backups, and operational procedures before production. Do not store card details in this application.
 
 ## Project structure
 ```text
 bookhaven/
   frontend/  Angular standalone storefront + admin
-  backend/   Spring Boot REST API + JPA entities
+  Backend/   Express API + MySQL access
   docker-compose.yml
 ```
 
@@ -62,22 +61,18 @@ bookhaven/
 | `/books` and `/search` | Searchable catalogue with filters and sorting |
 | `/books/:slug` | Book detail and related titles |
 | `/cart` | Reactive shopping bag |
-| `/checkout` | Delivery details and order API integration point |
-| `/sign-in` | Sign-in UI (auth API not yet implemented) |
+| `/checkout` | Address selection and checkout through the API |
+| `/sign-in` | Customer and administrator sign-in |
 | `/account` | Reader account landing |
 | `/authors`, `/publishers` | Discovery directories |
-| `/admin` | Admin dashboard with illustrative metrics |
-| `/admin/books`, `/admin/orders`, `/admin/inventory`, `/admin/customers` | Admin list views with sample rows |
+| `/admin` | Admin dashboard |
+| `/admin/books`, `/admin/catalog-masters`, `/admin/orders`, `/admin/inventory` | Protected catalog and operations tools |
 
 ## API implemented
-- `GET /api/status`
-- `GET /api/books` (optional `q`, `category`, `language` query parameters)
-- `GET /api/books/{slug}`
-- `POST /api/orders` (validates contact fields, book IDs, quantities and available stock; persists order record)
-- `GET /actuator/health`
+- See `Backend/README.md` and `/api-docs` for the current API routes.
 
-## Important implementation status
-This repository is a production-oriented foundation, not a production-certified deployment. The public catalogue and order creation API are implemented. The sign-in UI and bearer-token interceptor are frontend integration points only: a real user table, password hashing, JWT issuance/refresh/revocation, account endpoints and role enforcement still need to be implemented. The current Spring Security configuration is explicitly a local-development permissive configuration. Do not expose it publicly. The admin UI currently uses illustrative sample data and must be connected to protected admin APIs. Payment is not processed; the order API does not collect money. Add a payment provider, server-side payment-intent creation, signed webhook verification and idempotency before accepting live orders. Also add shipping, transactional email/SMS, observability, database migrations (Flyway/Liquibase), rate limiting, backup/restore, privacy/retention controls and automated security tests.
+## Production status
+Authentication, customer account APIs, protected admin APIs, catalog management, order checkout, and Razorpay integration are implemented. Shipping and tax configuration, automated email/SMS, returns workflow, backups, monitoring, and production payment configuration still need operational setup. See `Backend/README.md` for current production boundaries and deployment guidance.
 
 ## Configuration
-Copy `backend/.env.example` values into your environment or set the variables directly. Change the local database password for any shared environment. Never commit real credentials.
+Copy `Backend/.env.example` to `Backend/.env` and set local database credentials and a unique secret. Never commit real credentials.

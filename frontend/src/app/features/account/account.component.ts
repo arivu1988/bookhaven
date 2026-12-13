@@ -291,7 +291,7 @@ interface ReadingList {
         <div class="tab-panel">
           <div class="panel-header">
             <div>
-              <h2 class="panel-title">BookHaven Wallet & Store Credits</h2>
+              <h2 class="panel-title">Raga Books Wallet & Store Credits</h2>
               <p class="panel-desc">Earn rewards for referrals, verified book reviews, and book club activities.</p>
             </div>
           </div>
@@ -449,7 +449,7 @@ interface ReadingList {
             <div class="wa-channel-box">
               <div class="wa-box-icon">💬</div>
               <div>
-                <h4>Join the BookHaven Official WhatsApp Channel</h4>
+                <h4>Join the Raga Books Official WhatsApp Channel</h4>
                 <p>Over 12,000 Tamil readers get daily quotes, author news, and flash discount alerts.</p>
                 <a href="https://whatsapp.com" target="_blank" class="btn btn-sm btn-gold">Join WhatsApp Channel ↗</a>
               </div>
@@ -794,7 +794,7 @@ export class AccountComponent implements OnInit {
   }
 
   get waReferUrl(): string {
-    const text = encodeURIComponent('Join BookHaven with my referral code BH-READER99 and get ₹100 off your first book delivery! https://bookhaven.in');
+    const text = encodeURIComponent(`Join Raga Books with my referral code RB-READER99 and get ₹100 off your first book delivery! ${window.location.origin}`);
     return `https://api.whatsapp.com/send?text=${text}`;
   }
 
@@ -937,7 +937,7 @@ export class AccountComponent implements OnInit {
   }
 
   shareList(rl: ReadingList) {
-    const text = encodeURIComponent(`Explore my reading list "${rl.name}" on BookHaven: ${window.location.origin}/lists/${rl.id}`);
+    const text = encodeURIComponent(`Explore my reading list "${rl.name}" on Raga Books: ${window.location.origin}/lists/${rl.id}`);
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
     this.toast.show('Opened WhatsApp to share reading list!', 'info');
   }

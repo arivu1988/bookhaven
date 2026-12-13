@@ -20,7 +20,7 @@ import { ToastService } from '../../core/services/toast.service';
   <div class="gift-hero">
     <div class="eyebrow">FE-23 · FOR LITERARY GIFT BUYERS & DIASPORA</div>
     <h1 class="page-title">Give the joy of choosing a story.</h1>
-    <p class="muted">Redeemable across all 73,000+ Tamil, English and World literature titles at BookHaven with zero expiry fees.</p>
+    <p class="muted">Give someone the freedom to choose a book from Raga Books. Check the gift card terms before purchase.</p>
   </div>
 
   <div class="gift-grid">
@@ -31,7 +31,7 @@ import { ToastService } from '../../core/services/toast.service';
         <div class="card-top">
           <div class="card-brand">
             <span class="card-glyph">ப</span>
-            <span class="card-name">bookhaven</span>
+            <span class="card-name">Raga Books</span>
           </div>
           <span class="card-badge">LITERARY GIFT VOUCHER</span>
         </div>

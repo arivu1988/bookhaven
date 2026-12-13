@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, catchError, of } from 'rxjs';
+import { Observable, tap, catchError, of, map, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiUser, AuthResponse } from '../models/api.model';
 
@@ -58,7 +58,7 @@ export class AuthService {
     return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/login`, {
       email: email.trim().toLowerCase(),
       password
-    }).pipe(
+    }, { withCredentials: true }).pipe(
       tap(res => this.handleAuthSuccess(res))
     );
   }
@@ -68,7 +68,7 @@ export class AuthService {
       fullName: fullName.trim(),
       email: email.trim().toLowerCase(),
       password
-    }).pipe(
+    }, { withCredentials: true }).pipe(
       tap(res => this.handleAuthSuccess(res))
     );
   }
@@ -91,6 +91,17 @@ export class AuthService {
     );
   }
 
+  refreshAccessToken(): Observable<string> {
+    return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/refresh`, {}, { withCredentials: true }).pipe(
+      tap(res => this.handleAuthSuccess(res)),
+      map(res => res.accessToken),
+      catchError(error => {
+        this.clearLocalSession();
+        return throwError(() => error);
+      })
+    );
+  }
+
   setSession(token: string, role: StaffRole = 'CUSTOMER', user?: ApiUser) {
     this.token.set(token);
     this.setRole(role);
@@ -106,6 +117,11 @@ export class AuthService {
   }
 
   logout() {
+    this.http.post<void>(`${environment.apiUrl}/auth/logout`, {}, { withCredentials: true }).pipe(catchError(() => of(undefined))).subscribe();
+    this.clearLocalSession();
+  }
+
+  private clearLocalSession() {
     this.token.set(null);
     this.currentUser.set(null);
     this.isAdmin.set(false);

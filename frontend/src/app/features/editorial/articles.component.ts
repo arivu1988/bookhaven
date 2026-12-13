@@ -116,7 +116,7 @@ const ARTICLES_DATA: Article[] = [];
     <div class="editorial-head">
       <div class="eyebrow">LITERARY REFLECTIONS & REVIEWS</div>
       <h1 class="page-title">Book reviews & editorial essays.</h1>
-      <p class="muted">Deep dives, critical perspectives, author interviews, and literary guides curated by the BookHaven editorial circle.</p>
+      <p class="muted">Deep dives, critical perspectives, author interviews, and literary guides curated by the Raga Books editorial circle.</p>
     </div>
 
     <!-- FILTERS BAR (Author, Category, Language) -->
@@ -284,7 +284,7 @@ export class ArticlesComponent implements OnInit {
   }
 
   getWaShare(art: Article): string {
-    const text = encodeURIComponent(`Read this wonderful book essay on BookHaven: ${art.title} - ${window.location.href}`);
+    const text = encodeURIComponent(`Read this wonderful book essay on Raga Books: ${art.title} - ${window.location.href}`);
     return `https://api.whatsapp.com/send?text=${text}`;
   }
 

@@ -4,7 +4,7 @@ import { pool } from './db/pool';
 import { expirePendingOrders } from './services/expire-orders';
 
 const server = app.listen(env.PORT, () => {
-  console.log(`BookHaven API listening on port ${env.PORT}`);
+  console.log(`Raga Books API listening on port ${env.PORT}`);
 });
 
 let expirationRunning = false;

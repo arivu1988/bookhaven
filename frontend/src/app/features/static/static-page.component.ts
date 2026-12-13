@@ -54,9 +54,9 @@ type PageMode =
           <div class="store-box">
             <span class="box-icon">🏛</span>
             <div>
-              <b>BookHaven Heritage Store</b>
-              <p>14, Temple Avenue, Near Kapaleeshwarar Temple<br>Mylapore, Chennai, Tamil Nadu — 600004</p>
-              <a href="https://maps.google.com" target="_blank" rel="noopener" class="maps-link">
+              <b>Raga Books</b>
+              <p>No. 33, Balaji Nagar, ND Street<br>Keelkattalai, Chennai, Tamil Nadu — 600117</p>
+              <a href="https://www.google.com/maps/search/?api=1&query=No.%2033%20Balaji%20Nagar%20ND%20Street%20Keelkattalai%20Chennai%20600117" target="_blank" rel="noopener" class="maps-link">
                 📍 Get directions in Google Maps ↗
               </a>
             </div>
@@ -66,11 +66,11 @@ type PageMode =
           <div class="map-embed-box">
             <div class="map-header">
               <span class="map-pin">📍</span>
-              <span>Mylapore, Chennai (13.0339° N, 80.2690° E)</span>
+              <span>No. 33, Balaji Nagar, ND Street, Keelkattalai, Chennai 600117</span>
             </div>
             <div class="map-viewport">
               <div class="map-pin-marker">
-                <span>🏛 BookHaven Store</span>
+                <span>🏛 Raga Books</span>
               </div>
             </div>
           </div>
@@ -79,9 +79,9 @@ type PageMode =
           <div class="store-box">
             <span class="box-icon">🕒</span>
             <div>
-              <b>Store & Customer Care Hours</b>
-              <p>Monday – Saturday: 11:00 AM – 6:00 PM IST<br>Sunday: 11:00 AM – 4:00 PM IST</p>
-              <small class="text-success">● Support Desk Online Now</small>
+              <b>Phone & Support Email</b>
+              <p><a href="tel:+919176651806">+91 91766 51806</a><br><a href="mailto:support@ragabooks.in">support@ragabooks.in</a></p>
+              <small>Raga Books is owned by Ashok.</small>
             </div>
           </div>
 
@@ -91,8 +91,8 @@ type PageMode =
             <div>
               <b>Chat directly on WhatsApp</b>
               <p>Instant answers to queries about editions, stocks, and dispatch tracking.</p>
-              <a href="https://wa.me/919876543210" target="_blank" rel="noopener" class="btn btn-sm btn-whatsapp">
-                💬 Open WhatsApp (+91 98765 43210) ↗
+              <a href="https://wa.me/919176651806" target="_blank" rel="noopener" class="btn btn-sm btn-whatsapp">
+                💬 Open WhatsApp (+91 91766 51806) ↗
               </a>
             </div>
           </div>
@@ -112,7 +112,7 @@ type PageMode =
             <input class="form-control" type="email" [(ngModel)]="contactForm.email" name="email" required placeholder="you@example.com" />
           </label>
           <label>Phone / WhatsApp Number (optional)
-            <input class="form-control" [(ngModel)]="contactForm.phone" name="phone" placeholder="+91 98765 43210" />
+            <input class="form-control" [(ngModel)]="contactForm.phone" name="phone" placeholder="Your 10-digit mobile number" />
           </label>
           <label>Subject
             <select class="form-control" [(ngModel)]="contactForm.subject" name="subject">
@@ -208,11 +208,10 @@ type PageMode =
     <!-- ═══════════ SINGLE 760PX COLUMN DOCUMENTARY PAGES (FE-25 STEP 1) ═══════════ -->
     <article class="doc-760-column">
       <div class="doc-header">
-        <div class="eyebrow">BOOKHAVEN STOREFRONT POLICY & HELP</div>
+        <div class="eyebrow">RAGA BOOKS STOREFRONT POLICY & HELP</div>
         <h1 class="doc-h1">{{ pageTitle }}</h1>
         <div class="doc-meta">
-          <span>Official Storefront Documentation</span> ·
-          <span>Last revised: November 2026</span>
+          <span>Raga Books information</span>
         </div>
       </div>
 
@@ -220,41 +219,37 @@ type PageMode =
         @if (mode === 'about') {
           <!-- ABOUT US -->
           <div class="doc-lead">
-            BookHaven was founded in Mylapore, Chennai, with a singular purpose: to bring the richest voices of Tamil literature and global translated fiction to curious readers worldwide.
+            Raga Books is based in Keelkattalai, Chennai, and brings Tamil literature and translated fiction to readers worldwide.
           </div>
           <h3>1. Our Literary Mission</h3>
-          <p>We believe stories deserve to be preserved in thoughtful, durable print. Across 73,000+ curated volumes, our collection spans classical Sangam poetry, 20th-century historical epics, contemporary realistic novels, and bilingual poetry.</p>
+          <p>Browse books in Tamil, English, Malayalam, and other languages. Catalogue availability and edition details depend on the titles currently listed in the store.</p>
 
-          <div class="pull-quote">
-            “A bookstore is not merely a merchant of bound paper; it is a crossroads where memories, philosophies, and distant voices find their home.”
-          </div>
+          <h3>2. Find a Book</h3>
+          <p>Search the catalogue by title, author, translator, subject, publisher, language, edition, format, ISBN, or publication year. Contact us if you need help finding a title.</p>
 
-          <h3>2. Direct Publisher Relationships</h3>
-          <p>We work directly with heritage Tamil presses including Kalachuvadu, Kalki Publications, Uyirmai, and Nool Nilayam, ensuring zero pirated copies, authentic author royalties, and archival-quality typography.</p>
-
-          <h3>3. Our Mylapore Reading Room</h3>
-          <p>Located steps from the Kapaleeshwarar Temple, our physical bookstore hosts weekend author readings, poetry circles, and translations workshops.</p>
+          <h3>3. Visit Raga Books</h3>
+          <p>Our store is at No. 33, Balaji Nagar, ND Street, Keelkattalai, Chennai, Tamil Nadu 600117. Contact us at +91 91766 51806 or support@ragabooks.in.</p>
         }
 
         @else if (mode === 'delivery') {
           <!-- DELIVERY & SHIPPING -->
           <div class="doc-lead">
-            Every BookHaven parcel is enclosed in water-resistant film and packed with reinforced corner guards so books arrive in pristine, uncreased condition.
+            Delivery availability, estimated timing, and charges depend on the destination address and are shown during checkout.
           </div>
           <h3>1. Domestic Dispatch Timelines</h3>
-          <p>Standard delivery within India takes <b>3 to 5 business days</b>. In Chennai, Coimbatore, Bengaluru, and Hyderabad, orders placed before 1:00 PM are frequently delivered within 24 to 48 hours.</p>
+          <p>Check the delivery estimate shown for your address before placing an order. Contact support if you need help confirming delivery availability.</p>
 
           <h3>2. Free Shipping Threshold</h3>
-          <p>All domestic orders with a purchase subtotal greater than <b>₹2,000</b> qualify for free standard shipping automatically. Orders of ₹2,000 or less carry courier charges based on parcel weight and delivery zone (starting at ₹40 within Tamil Nadu for up to 500g).</p>
+          <p>Any applicable delivery charges are shown with your order total at checkout.</p>
 
           <h3>3. Real-Time Tracking & WhatsApp Alerts</h3>
-          <p>Once dispatched, you receive courier AWB events via WhatsApp and email. You can also view step-by-step progress under <a routerLink="/account/orders">My Orders</a>.</p>
+          <p>Order updates available for your order are shown under <a routerLink="/account/orders">My Orders</a>. Contact support if you need help with tracking.</p>
         }
 
         @else if (mode === 'returns') {
           <!-- RETURNS & REFUNDS -->
           <div class="doc-lead">
-            We offer a no-questions-asked <b>7-Day Replacement or Full Refund</b> policy for books arriving damaged, defective, or misprinted.
+            Contact Raga Books support if an order arrives damaged, defective, or incorrect so we can review the order with you.
           </div>
           <h3>1. Eligible Reasons</h3>
           <ul class="doc-list">
@@ -264,25 +259,25 @@ type PageMode =
           </ul>
 
           <h3>2. How to Initiate a Return</h3>
-          <p>Visit your <a routerLink="/account/orders">Orders & Tracking</a> tab, locate the delivered order, and click <b>Cancel / Return / Refund Request</b>. Upload a quick photo of the defect, and our courier will arrange a reverse pickup within 48 hours.</p>
+          <p>Email <a href="mailto:support@ragabooks.in">support@ragabooks.in</a> with your order number and details of the issue. Support will confirm the next steps.</p>
 
           <h3>3. Refund Processing</h3>
-          <p>Refunds are initiated instantly to your original payment method (UPI, Cards, Netbanking) or credited as BookHaven Wallet credits with a 10% bonus.</p>
+          <p>If a refund or replacement is approved, support will confirm the applicable process and timing.</p>
         }
 
         @else if (mode === 'international-shipping') {
           <!-- INTERNATIONAL SHIPPING -->
           <div class="doc-lead">
-            BookHaven proudly serves the global Tamil diaspora across Southeast Asia, North America, the United Kingdom, and the Middle East.
+            International delivery availability depends on the destination. Contact Raga Books support before placing an international order.
           </div>
           <h3>1. International Destinations</h3>
-          <p>We ship regularly via DHL Express and India Post EMS to Singapore, Malaysia, United States, United Kingdom, Canada, United Arab Emirates, Australia, and Sri Lanka.</p>
+          <p>Contact <a href="mailto:support@ragabooks.in">support@ragabooks.in</a> to confirm whether delivery is available to your destination and to receive a shipping quote.</p>
 
           <h3>2. Weight-Based Quotation</h3>
-          <p>International courier costs are calculated strictly on weight during checkout. Standard rates start from ₹450 for the first 500g package.</p>
+          <p>Shipping charges and delivery estimates are confirmed based on the destination and the order.</p>
 
           <h3>3. Customs & Handling</h3>
-          <p>Books are exempt from customs duty in most countries (including the UK, US, and Singapore). All international parcels are declared with standard literary ISBN documentation.</p>
+          <p>Recipients are responsible for any customs charges or import requirements that apply in their destination country.</p>
         }
 
         @else if (mode === 'sitemap') {
@@ -295,10 +290,6 @@ type PageMode =
               <h4>📚 Discovery & Shelves</h4>
               <ul>
                 <li><a routerLink="/books">All Books Catalogue</a></li>
-                <li><a routerLink="/books" [queryParams]="{category:'Tamil Fiction'}">Tamil Fiction</a></li>
-                <li><a routerLink="/books" [queryParams]="{category:'Historical Fiction'}">Historical Fiction</a></li>
-                <li><a routerLink="/books" [queryParams]="{category:'World Literature'}">World Literature</a></li>
-                <li><a routerLink="/books" [queryParams]="{category:'Children'}">Children's Books</a></li>
                 <li><a routerLink="/authors">Authors Directory</a></li>
                 <li><a routerLink="/publishers">Publishers Directory</a></li>
                 <li><a routerLink="/offers">Offer Zone & Combos</a></li>
@@ -324,7 +315,7 @@ type PageMode =
             <div class="sm-group">
               <h4>⚖️ Policies & Care</h4>
               <ul>
-                <li><a routerLink="/about">About BookHaven</a></li>
+                <li><a routerLink="/about">About Raga Books</a></li>
                 <li><a routerLink="/delivery">Shipping & Delivery</a></li>
                 <li><a routerLink="/returns">Returns & Refunds</a></li>
                 <li><a routerLink="/international-shipping">International Shipping</a></li>
@@ -355,19 +346,27 @@ type PageMode =
           </ng-template>
         }
 
+        @else if (mode === 'terms') {
+          <div class="doc-lead">
+            Please review the details shown for each book and confirm availability, price, delivery options, and payment terms before placing an order.
+          </div>
+          <h3>Book and Third-Party Rights</h3>
+          <p>Book titles, cover artwork, author names, publisher names and marks, and other third-party materials belong to their respective rights holders. They are shown to identify books offered in the catalogue. Raga Books does not claim ownership of those materials.</p>
+          <p>For questions or rights concerns about material displayed on this site, contact <a href="mailto:support@ragabooks.in">support@ragabooks.in</a>.</p>
+          <h3>Orders and Availability</h3>
+          <p>Book availability, prices, and edition details can change. The order total and delivery options shown during checkout apply to your order.</p>
+        }
+
         @else {
           <!-- PRIVACY & TERMS -->
           <div class="doc-lead">
-            BookHaven protects your personal data with enterprise-grade SSL encryption and adheres strictly to Indian Digital Personal Data Protection laws.
+            Contact Raga Books if you have questions about information used to manage your account, orders, or support requests.
           </div>
           <h3>1. Data We Collect</h3>
           <p>We collect essential order information including recipient name, delivery address, email, and phone number exclusively for order fulfillment and dispatch tracking.</p>
 
-          <h3>2. Zero Third-Party Advertising</h3>
-          <p>We do not rent, sell, or disclose reader browsing histories or contact info to ad trackers or data brokers.</p>
-
           <h3>3. Payment Security</h3>
-          <p>Payments are processed through RBI-approved gateways using 256-bit SSL encryption. We never store credit/debit card CVVs or bank PINs on our servers.</p>
+          <p>Online payments are handled through the payment provider configured for checkout. Do not send card numbers, CVVs, or bank PINs to Raga Books by email or chat.</p>
         }
       </div>
     </article>
@@ -556,7 +555,7 @@ export class StaticPageComponent implements OnInit, OnDestroy {
         this.startTimer();
       } else if (path.includes('about')) {
         this.mode = 'about';
-        this.pageTitle = 'About BookHaven';
+        this.pageTitle = 'About Raga Books';
       } else if (path.includes('delivery') || path.includes('shipping')) {
         this.mode = 'delivery';
         this.pageTitle = 'Shipping & Delivery Policy';
@@ -583,8 +582,8 @@ export class StaticPageComponent implements OnInit, OnDestroy {
         this.pageTitle = 'Data Privacy & Reader Security Policy';
       }
 
-      this.titleService.setTitle(`${this.pageTitle} | BookHaven`);
-      this.meta.updateTag({ name: 'description', content: `Official BookHaven page: ${this.pageTitle}. Explore policy, shipping, store information, and customer care.` });
+      this.titleService.setTitle(`${this.pageTitle} | Raga Books`);
+      this.meta.updateTag({ name: 'description', content: `Official Raga Books page: ${this.pageTitle}. Explore policy, shipping, store information, and customer care.` });
     });
   }
 

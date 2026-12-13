@@ -21,20 +21,6 @@ import { BookLoaderComponent } from './shared/components/book-loader/book-loader
       </div>
     }
 
-    <!-- PWA INSTALL PROMPT BANNER (FE-26) -->
-    @if (canInstall()) {
-      <div class="pwa-install-banner">
-        <div class="pwa-text">
-          <span class="pwa-icon">📲</span>
-          <span>Install BookHaven for instant offline access and faster page loading.</span>
-        </div>
-        <div class="pwa-actions">
-          <button class="btn btn-gold btn-sm" (click)="installPwa()">INSTALL APP</button>
-          <button class="pwa-close" (click)="canInstall.set(false)" aria-label="Close banner">✕</button>
-        </div>
-      </div>
-    }
-
     <app-header />
 
     <main id="main-content" tabindex="-1">
@@ -94,24 +80,6 @@ import { BookLoaderComponent } from './shared/components/book-loader/book-loader
       border-bottom: 1px solid #f59e0b;
     }
 
-    /* PWA Banner (FE-26) */
-    .pwa-install-banner {
-      background: var(--forest);
-      color: #fff;
-      padding: 10px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      border-bottom: 1px solid var(--gold);
-      font-size: 12px;
-      z-index: 9999;
-    }
-    .pwa-text { display: flex; align-items: center; gap: 10px; }
-    .pwa-icon { font-size: 18px; }
-    .pwa-actions { display: flex; align-items: center; gap: 12px; }
-    .pwa-close { background: none; border: none; color: #ccc; cursor: pointer; font-size: 14px; }
-
     .cookie-banner {
       position: fixed;
       bottom: 0;
@@ -152,12 +120,12 @@ import { BookLoaderComponent } from './shared/components/book-loader/book-loader
     .btn-dismiss:hover { background: rgba(255,255,255,0.1); }
 
     @media (max-width: 760px) {
-      .cookie-banner, .pwa-install-banner {
+      .cookie-banner {
         flex-direction: column;
         align-items: flex-start;
         padding: 14px;
       }
-      .cookie-actions, .pwa-actions { width: 100%; justify-content: flex-end; }
+      .cookie-actions { width: 100%; justify-content: flex-end; }
     }
   `]
 })
@@ -165,18 +133,9 @@ export class AppComponent implements OnInit {
   private platformId = inject(PLATFORM_ID);
   showCookieBanner = signal<boolean>(false);
   isOffline = signal<boolean>(false);
-  canInstall = signal<boolean>(false);
-  private deferredPrompt: any = null;
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
-      // Visit counter for PWA install prompt on second visit (FE-26 STEP 2)
-      let visits = 1;
-      try {
-        visits = parseInt(localStorage.getItem('bh_visit_count') || '0', 10) + 1;
-        localStorage.setItem('bh_visit_count', visits.toString());
-      } catch {}
-
       // Cookies & GTM Consent Gating (FE-27 STEP 7)
       const consent = localStorage.getItem('bh_cookie_consent');
       if (!consent) {
@@ -192,15 +151,6 @@ export class AppComponent implements OnInit {
         window.addEventListener('offline', () => this.isOffline.set(true));
       }
 
-      // PWA Install prompt listener: only intercept on 2nd+ visit when custom banner is shown
-      window.addEventListener('beforeinstallprompt', (e: any) => {
-        if (visits < 2) {
-          return;
-        }
-        e.preventDefault();
-        this.deferredPrompt = e;
-        this.canInstall.set(true);
-      });
     }
   }
 
@@ -212,16 +162,6 @@ export class AppComponent implements OnInit {
         analytics_storage: granted ? 'granted' : 'denied',
         ad_storage: granted ? 'granted' : 'denied',
         user_consent: granted
-      });
-    }
-  }
-
-  installPwa() {
-    if (this.deferredPrompt) {
-      this.deferredPrompt.prompt();
-      this.deferredPrompt.userChoice.then(() => {
-        this.deferredPrompt = null;
-        this.canInstall.set(false);
       });
     }
   }

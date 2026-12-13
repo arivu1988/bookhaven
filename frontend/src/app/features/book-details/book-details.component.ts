@@ -37,6 +37,7 @@ interface Review {
     <a routerLink="/books">Books</a>
     <span class="sep">›</span>
     <a [routerLink]="['/books']" [queryParams]="{category: book.category}">{{ book.category }}</a>
+    <ng-container *ngIf="book.subject"><span class="sep">›</span><a [routerLink]="['/books']" [queryParams]="{subject: book.subject}">{{ book.subject }}</a></ng-container>
     <span class="sep">›</span>
     <span class="cur-crumb">{{ book.titleTamil || book.title }}</span>
   </nav>
@@ -49,7 +50,7 @@ interface Review {
       <div class="gallery-main modern-card" [class.zoomed]="zoomed" (mouseenter)="zoomed = true" (mouseleave)="zoomed = false">
         <img [src]="(activeImage === 'back' && book.backCover ? book.backCover : book.cover) || fallbackCover" [alt]="book.title" class="main-cover" (error)="onCoverError($event)" />
         <div class="spine-overlay"></div>
-        <span class="edition-badge">✦ BOOKHAVEN CURATED EDITION</span>
+        <span class="edition-badge">✦ RAGA BOOKS CURATED EDITION</span>
       </div>
 
       <!-- GALLERY THUMBNAILS & SAMPLE PREVIEW -->
@@ -70,7 +71,7 @@ interface Review {
 
     <!-- RIGHT: DETAILS -->
     <div class="details-col">
-      <div class="eyebrow">{{ book.category }} · {{ book.language }}</div>
+      <div class="eyebrow">{{ book.category }}<span *ngIf="book.subject"> · {{ book.subject }}</span> · {{ book.language }}</div>
       <h1 class="book-title">{{ book.titleTamil || book.title }}</h1>
       <div class="book-title-en" *ngIf="book.titleTamil">{{ book.title }}</div>
 
@@ -289,16 +290,16 @@ interface Review {
     <div class="tab-body" *ngIf="activeTab === 'delivery'">
       <div class="policy-grid">
         <div class="policy-card modern-card">
-          <h4>📦 Thoughtful Protective Packaging</h4>
-          <p>Every book is wrapped in moisture-resistant film with reinforced corner padding to ensure pristine unboxing.</p>
+          <h4>📦 Delivery Information</h4>
+          <p>Review the available delivery options and charges during checkout.</p>
         </div>
         <div class="policy-card modern-card">
-          <h4>🚚 Domestic & Express Shipping</h4>
-          <p>Free standard delivery on orders above ₹2,000 across India. Express air shipping available for major metro cities.</p>
+          <h4>🚚 Delivery Options</h4>
+          <p>Delivery availability and charges depend on the destination address.</p>
         </div>
         <div class="policy-card modern-card">
-          <h4>↩️ 7-Day Hassle-Free Returns</h4>
-          <p>If you receive a damaged or misprinted copy, simply initiate a return via My Account for an instant replacement.</p>
+          <h4>↩️ Returns and Order Help</h4>
+          <p>Contact Raga Books support with your order details if a book arrives damaged or you need help with an order.</p>
         </div>
       </div>
     </div>
@@ -620,7 +621,7 @@ export class BookDetailsComponent implements OnInit {
     text: ''
   };
 
-  readonly fallbackCover = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='420' viewBox='0 0 300 420'%3E%3Crect width='300' height='420' fill='%23173329'/%3E%3Crect x='18' y='18' width='264' height='384' fill='none' stroke='%23c69b62' stroke-width='2'/%3E%3Ctext x='150' y='210' fill='%23c69b62' font-family='serif' font-size='28' text-anchor='middle'%3EBookHaven%3C/text%3E%3C/svg%3E";
+  readonly fallbackCover = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='420' viewBox='0 0 300 420'%3E%3Crect width='300' height='420' fill='%23173329'/%3E%3Crect x='18' y='18' width='264' height='384' fill='none' stroke='%23c69b62' stroke-width='2'/%3E%3Ctext x='150' y='210' fill='%23c69b62' font-family='serif' font-size='28' text-anchor='middle'%3ERaga Books%3C/text%3E%3C/svg%3E";
 
   onCoverError(event: Event): void {
     const img = event.target as HTMLImageElement;
@@ -649,11 +650,16 @@ export class BookDetailsComponent implements OnInit {
         next: (book) => {
           if (book) {
             this.book = book;
-            this.authorBooks = this.bookService.getByAuthor(this.book.author).filter(b => b.id !== this.book?.id);
-            this.relatedBooks = this.bookService.books().filter(b => b.id !== this.book?.id && b.category === this.book?.category);
-            if (this.relatedBooks.length === 0) {
-              this.relatedBooks = this.bookService.books().filter(b => b.id !== this.book?.id).slice(0, 4);
-            }
+            this.bookService.getAuthors().subscribe(authors => {
+              const author = authors.find(item => item.name === book.author);
+              if (!author) { this.authorBooks = []; return; }
+              this.bookService.loadBooks({ author: author.slug, limit: 8 }).subscribe(items => {
+                this.authorBooks = items.filter(item => item.id !== book.id);
+              });
+            });
+            this.bookService.loadBooks({ category: book.category, limit: 8 }).subscribe(items => {
+              this.relatedBooks = items.filter(item => item.id !== book.id);
+            });
             this.injectJsonLd(this.book);
             this.loadReviews(this.book.id);
           }
@@ -708,7 +714,7 @@ export class BookDetailsComponent implements OnInit {
   }
 
   get whatsappShareUrl(): string {
-    const text = encodeURIComponent(`Look at this book on BookHaven: ${this.book?.title} - ${window.location.href}`);
+    const text = encodeURIComponent(`Look at this book on Raga Books: ${this.book?.title} - ${window.location.href}`);
     return `https://api.whatsapp.com/send?text=${text}`;
   }
 

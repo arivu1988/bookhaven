@@ -102,7 +102,7 @@ interface RestockAlert {
     <!-- BACK IN STOCK NOTIFICATIONS (FE-18 STEP 2) -->
     <div class="notify-list">
       <div class="notify-note">
-        <b>🔔 Active Stock Notifications:</b> We automatically monitor publisher stock and ping you on your preferred channel the moment copies arrive at our Mylapore warehouse.
+        <b>🔔 Active Stock Notifications:</b> We monitor publisher stock and notify you on your preferred channel when copies arrive.
       </div>
       @if (notifyAlerts.length > 0) {
         @for (n of notifyAlerts; track n.id) {
@@ -137,7 +137,7 @@ interface RestockAlert {
         <p class="modal-sub">We'll alert you the moment <b>{{ modalBook.titleTamil || modalBook.title }}</b> is replenished.</p>
         <form (ngSubmit)="confirmNotify()">
           <label>Email or WhatsApp Number *
-            <input class="form-control" [(ngModel)]="alertContact" name="contact" required placeholder="srini@example.com or +91 98765 43210" />
+            <input class="form-control" [(ngModel)]="alertContact" name="contact" required placeholder="Your email or mobile number" />
           </label>
           <div class="modal-actions">
             <button class="btn" type="submit">CONFIRM ALERT ↗</button>
@@ -355,7 +355,7 @@ export class WishlistComponent implements OnInit {
     this.tab = 'notify';
   }
 
-  readonly fallbackCover = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='420' viewBox='0 0 300 420'%3E%3Crect width='300' height='420' fill='%23173329'/%3E%3Crect x='18' y='18' width='264' height='384' fill='none' stroke='%23c69b62' stroke-width='2'/%3E%3Ctext x='150' y='210' fill='%23c69b62' font-family='serif' font-size='28' text-anchor='middle'%3EBookHaven%3C/text%3E%3C/svg%3E";
+  readonly fallbackCover = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='420' viewBox='0 0 300 420'%3E%3Crect width='300' height='420' fill='%23173329'/%3E%3Crect x='18' y='18' width='264' height='384' fill='none' stroke='%23c69b62' stroke-width='2'/%3E%3Ctext x='150' y='210' fill='%23c69b62' font-family='serif' font-size='28' text-anchor='middle'%3ERaga Books%3C/text%3E%3C/svg%3E";
 
   onImgError(event: Event): void {
     const img = event.target as HTMLImageElement;

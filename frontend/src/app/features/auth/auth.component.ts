@@ -40,7 +40,7 @@ const COUNTRY_CODES: CountryCode[] = [
       <div class="auth-card-head">
         <a routerLink="/" class="brand-link">
           <div class="brand-emblem">ப</div>
-          <span class="brand-name">bookhaven</span>
+          <span class="brand-name">Raga Books</span>
         </a>
         <div class="eyebrow" style="margin-top: 14px;">READERS GUILD & SANCTUARY</div>
       </div>
@@ -76,7 +76,7 @@ const COUNTRY_CODES: CountryCode[] = [
                   <option [value]="c.code">{{ c.flag }} {{ c.code }}</option>
                 }
               </select>
-              <input class="form-control phone-field" type="tel" [(ngModel)]="phoneNumber" name="phoneNumber" required placeholder="98765 43210" maxlength="12" />
+              <input class="form-control phone-field" type="tel" [(ngModel)]="phoneNumber" name="phoneNumber" required placeholder="Your 10-digit mobile number" maxlength="12" />
             </div>
 
             <div class="field-error" *ngIf="phoneError">{{ phoneError }}</div>
@@ -121,7 +121,7 @@ const COUNTRY_CODES: CountryCode[] = [
       @if (mode === 'email_pass') {
         <div class="form-title-wrap">
           <h2>{{ isRegistering ? 'Create your account' : 'Sign in with email' }}</h2>
-          <p class="muted">{{ isRegistering ? 'Join BookHaven Readers Guild & discover timeless literature.' : 'Access your account, order archives, and reading lists.' }}</p>
+          <p class="muted">{{ isRegistering ? 'Join Raga Books Readers Guild & discover timeless literature.' : 'Access your account, order archives, and reading lists.' }}</p>
         </div>
 
         <form (ngSubmit)="submitEmail()">
@@ -131,7 +131,7 @@ const COUNTRY_CODES: CountryCode[] = [
           </div>
 
           <label class="field-label">Email Address *</label>
-          <input class="form-control" type="email" [(ngModel)]="email" name="email" required placeholder="reader@bookhaven.in" />
+          <input class="form-control" type="email" [(ngModel)]="email" name="email" required placeholder="you@example.com" />
 
           <label class="field-label" style="margin-top: 14px;">Password * {{ isRegistering ? '(min 12 characters)' : '' }}</label>
           <input class="form-control" type="password" [(ngModel)]="password" name="password" required placeholder="••••••••••••" />
@@ -171,7 +171,7 @@ const COUNTRY_CODES: CountryCode[] = [
       }
 
       <div class="auth-card-foot">
-        <small>By continuing, you agree to BookHaven’s <a routerLink="/terms">Terms</a> and <a routerLink="/privacy">Privacy Policy</a>.</small>
+        <small>By continuing, you agree to Raga Books’s <a routerLink="/terms">Terms</a> and <a routerLink="/privacy">Privacy Policy</a>.</small>
       </div>
 
     </div>
@@ -445,13 +445,13 @@ export class AuthComponent implements OnInit, OnDestroy {
       }
 
       this.loading = true;
-      const toastId = this.toast.loading('Creating your BookHaven account...');
+      const toastId = this.toast.loading('Creating your Raga Books account...');
       this.auth.register(this.fullName, this.email, this.password).subscribe({
         next: (res) => {
           this.loading = false;
           this.toast.resolve(
             toastId,
-            this.toast.extractSuccessMessage(res, `Welcome to BookHaven, ${res.user.fullName}!`),
+            this.toast.extractSuccessMessage(res, `Welcome to Raga Books, ${res.user.fullName}!`),
             'success'
           );
           this.router.navigateByUrl(this.returnUrl);

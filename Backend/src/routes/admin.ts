@@ -109,27 +109,27 @@ router.get('/audit-logs', asyncHandler(async (req, res) => {
 }));
 
 const bookFields = z.object({
-  publisherId: z.number().int().positive().nullable().optional(),
+  publisherId: z.number().int().positive(),
   title: z.string().trim().min(1).max(500),
   subtitle: z.string().trim().max(500).nullable().optional(),
   slug: z.string().trim().min(1).max(550).regex(/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u),
   description: z.string().max(50000).nullable().optional(),
   isbn13: z.string().regex(/^\d{13}$/).nullable().optional(),
-  languageCode: z.string().trim().min(2).max(10),
+  languageCode: z.string().trim().regex(/^[a-zA-Z-]{2,10}$/),
   format: z.enum(['paperback', 'hardcover']).default('paperback'),
   edition: z.string().max(80).nullable().optional(),
   pageCount: z.number().int().positive().max(65535).nullable().optional(),
   publicationDate: z.string().date().nullable().optional(),
   publicationYear: z.number().int().min(1000).max(9999).nullable().optional(),
   coverImageUrl: webUrl.nullable().optional(),
-  pricePaise: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  pricePaise: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
   mrpPaise: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).nullable().optional(),
   weightGrams: z.number().int().positive().max(1000000000).nullable().optional(),
   weight: z.string().max(40).nullable().optional(),
   status: z.enum(['draft', 'active', 'archived']).default('draft'),
-  authorIds: z.array(z.number().int().positive()).max(100).default([]),
+  authorIds: z.array(z.number().int().positive()).min(1).max(100),
   translatorIds: z.array(z.number().int().positive()).max(100).default([]),
-  categoryIds: z.array(z.number().int().positive()).max(100).default([])
+  categoryIds: z.array(z.number().int().positive()).min(1).max(100)
 });
 const bookSchema = bookFields.extend({
   stockQuantity: z.number().int().nonnegative().max(1000000).default(0)
@@ -147,8 +147,22 @@ router.get('/books', asyncHandler(async (req, res) => {
   const page = parsePositiveInt(req.query.page, 1, 100000);
   const limit = parsePositiveInt(req.query.limit, 50, 100);
   const offset = (page - 1) * limit;
+  const search = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+  const languageAliases: Record<string, string> = { tamil: 'ta', english: 'en', malayalam: 'ml', hindi: 'hi', sanskrit: 'sa', telugu: 'te', kannada: 'kn', bengali: 'bn', marathi: 'mr', urdu: 'ur' };
+  const whereSql = search
+    ? "WHERE (b.title LIKE ? OR b.subtitle LIKE ? OR b.description LIKE ? OR b.isbn13 LIKE ? OR b.edition LIKE ? OR b.format LIKE ? OR b.language_code LIKE ? OR CAST(b.page_count AS CHAR) LIKE ? OR CAST(YEAR(b.publication_date) AS CHAR) LIKE ? OR CAST(b.price_paise AS CHAR) LIKE ? OR CAST(ROUND(b.price_paise / 100, 2) AS CHAR) LIKE ? OR b.language_code = ? OR EXISTS (SELECT 1 FROM book_authors ba JOIN authors a ON a.id = ba.author_id WHERE ba.book_id = b.id AND a.name LIKE ?) OR EXISTS (SELECT 1 FROM publishers fp WHERE fp.id = b.publisher_id AND fp.name LIKE ?) OR EXISTS (SELECT 1 FROM book_categories bc JOIN categories c ON c.id = bc.category_id WHERE bc.book_id = b.id AND c.name LIKE ?))"
+    : '';
+  const searchTerm = `%${search}%`;
+  const searchValues = search
+    ? [...Array(11).fill(searchTerm), languageAliases[search.toLowerCase()] ?? '', searchTerm, searchTerm, searchTerm]
+    : [];
+  const [countRows] = await pool.execute<(RowDataPacket & { total: string })[]>(
+    `SELECT COUNT(*) AS total FROM books b ${whereSql}`,
+    searchValues
+  );
   const [books] = await pool.execute<RowDataPacket[]>(
-    `SELECT b.id, b.title, b.subtitle, b.slug, b.isbn13, b.language_code AS "languageCode",
+    `SELECT b.id, b.title, b.subtitle, b.slug, b.description, b.cover_image_url AS "coverImageUrl",
+      b.isbn13, b.language_code AS "languageCode",
       b.format, b.edition, b.page_count AS "pageCount", b.publication_date AS "publicationDate",
       YEAR(b.publication_date) AS "publicationYear", b.price_paise AS "pricePaise",
       b.mrp_paise AS "mrpPaise", b.status, p.id AS "publisherId", p.name AS "publisherName",
@@ -156,8 +170,9 @@ router.get('/books', asyncHandler(async (req, res) => {
       i.quantity_reserved AS "quantityReserved"
      FROM books b LEFT JOIN publishers p ON p.id = b.publisher_id
      LEFT JOIN inventory i ON i.book_id = b.id
+     ${whereSql}
      ORDER BY b.created_at DESC LIMIT ? OFFSET ?`,
-    [limit, offset]
+    [...searchValues, limit, offset]
   );
   if (books.length) {
     const ids = books.map((book) => book.id);
@@ -168,7 +183,7 @@ router.get('/books', asyncHandler(async (req, res) => {
        WHERE ba.book_id IN (${placeholders}) ORDER BY ba.sort_order, a.name`, ids
     );
     const [categories] = await pool.execute<RowDataPacket[]>(
-      `SELECT bc.book_id AS "bookId", c.id, c.name, c.slug
+      `SELECT bc.book_id AS "bookId", c.id, c.name, c.slug, c.parent_id AS "parentId"
        FROM book_categories bc JOIN categories c ON c.id = bc.category_id
        WHERE bc.book_id IN (${placeholders}) ORDER BY c.sort_order, c.name`, ids
     );
@@ -190,7 +205,8 @@ router.get('/books', asyncHandler(async (req, res) => {
       book.categories = categoriesByBook.get(String(book.id)) ?? [];
     }
   }
-  res.json({ items: books, pagination: { page, limit } });
+  const total = Number(countRows[0]?.total || 0);
+  res.json({ items: books, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
 }));
 
 router.post('/books', validateBody(bookSchema), asyncHandler(async (req, res) => {
@@ -317,12 +333,15 @@ router.patch('/books/:id', validateBody(bookFields.partial()), asyncHandler(asyn
       coverImageUrl: 'cover_image_url', pricePaise: 'price_paise',
       mrpPaise: 'mrp_paise', status: 'status'
     };
-    const fields = Object.entries(input).filter(([key]) => columns[key]);
+    const fields = Object.entries(input).filter(([key]) => columns[key]) as Array<[
+      string,
+      string | number | null | number[]
+    ]>;
     if (input.publicationDate !== undefined || input.publicationYear !== undefined) {
       const publicationDate = input.publicationYear !== undefined
         ? (input.publicationYear === null ? null : `${input.publicationYear}-01-01`)
         : input.publicationDate;
-      fields.push(['publicationDate', publicationDate] as [string, unknown]);
+      fields.push(['publicationDate', publicationDate ?? null]);
       columns.publicationDate = 'publication_date';
     }
     if (fields.length) {
@@ -392,6 +411,19 @@ router.patch('/publishers/:id', validateBody(publisherFields.partial()), asyncHa
   });
   res.json({ id: Number(req.params.id), message: 'Publisher updated' });
 }));
+router.delete('/publishers/:id', asyncHandler(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) throw new HttpError(400, 'Invalid publisher ID', 'VALIDATION_ERROR');
+  const [references] = await pool.execute<(RowDataPacket & { total: number })[]>(
+    'SELECT COUNT(*) AS total FROM books WHERE publisher_id = ?', [id]
+  );
+  if (Number(references[0]?.total ?? 0) > 0) {
+    throw new HttpError(409, 'This publisher is linked to books. Set it inactive instead of deleting it.', 'MASTER_IN_USE');
+  }
+  const [result] = await pool.execute<ResultSetHeader>('DELETE FROM publishers WHERE id = ?', [id]);
+  if (!result.affectedRows) throw new HttpError(404, 'Publisher not found', 'NOT_FOUND');
+  res.status(204).end();
+}));
 
 router.get('/authors', asyncHandler(async (_req, res) => {
   const [items] = await pool.execute<RowDataPacket[]>('SELECT id, name, slug, biography FROM authors ORDER BY name LIMIT 1000');
@@ -407,6 +439,19 @@ router.post('/authors', validateBody(authorFields), asyncHandler(async (req, res
 router.patch('/authors/:id', validateBody(authorFields.partial()), asyncHandler(async (req, res) => {
   await updateCatalogEntity('authors', Number(req.params.id), req.body, { name: 'name', slug: 'slug', biography: 'biography' });
   res.json({ id: Number(req.params.id), message: 'Author updated' });
+}));
+router.delete('/authors/:id', asyncHandler(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) throw new HttpError(400, 'Invalid author ID', 'VALIDATION_ERROR');
+  const [references] = await pool.execute<(RowDataPacket & { total: number })[]>(
+    'SELECT COUNT(*) AS total FROM book_authors WHERE author_id = ?', [id]
+  );
+  if (Number(references[0]?.total ?? 0) > 0) {
+    throw new HttpError(409, 'This author is linked to books. Remove the book links before deleting the author.', 'MASTER_IN_USE');
+  }
+  const [result] = await pool.execute<ResultSetHeader>('DELETE FROM authors WHERE id = ?', [id]);
+  if (!result.affectedRows) throw new HttpError(404, 'Author not found', 'NOT_FOUND');
+  res.status(204).end();
 }));
 
 router.get('/categories', asyncHandler(async (_req, res) => {
@@ -429,6 +474,19 @@ router.patch('/categories/:id', validateBody(categoryFields.partial()), asyncHan
     parentId: 'parent_id', name: 'name', slug: 'slug', description: 'description', sortOrder: 'sort_order', isActive: 'is_active'
   });
   res.json({ id: Number(req.params.id), message: 'Category updated' });
+}));
+router.delete('/categories/:id', asyncHandler(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) throw new HttpError(400, 'Invalid category ID', 'VALIDATION_ERROR');
+  const [references] = await pool.execute<(RowDataPacket & { total: number })[]>(
+    'SELECT COUNT(*) AS total FROM book_categories WHERE category_id = ?', [id]
+  );
+  if (Number(references[0]?.total ?? 0) > 0) {
+    throw new HttpError(409, 'This category is assigned to books. Deactivate it instead of deleting it.', 'MASTER_IN_USE');
+  }
+  const [result] = await pool.execute<ResultSetHeader>('DELETE FROM categories WHERE id = ?', [id]);
+  if (!result.affectedRows) throw new HttpError(404, 'Category not found', 'NOT_FOUND');
+  res.status(204).end();
 }));
 
 async function updateCatalogEntity(
@@ -514,8 +572,56 @@ router.patch('/coupons/:id/status', validateBody(z.object({ isActive: z.boolean(
   res.json({ id, isActive, message: `Promo code ${isActive ? 'activated' : 'deactivated'}.` });
 }));
 
+router.get('/customers', asyncHandler(async (req, res) => {
+  const page = parsePositiveInt(req.query.page, 1, 100000);
+  const limit = parsePositiveInt(req.query.limit, 50, 100);
+  const offset = (page - 1) * limit;
+  const search = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+  const whereSql = search ? 'AND (u.full_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)' : '';
+  const searchTerm = `%${search}%`;
+  const values = search ? [searchTerm, searchTerm, searchTerm] : [];
+  const [countRows] = await pool.execute<(RowDataPacket & { total: string })[]>(
+    `SELECT COUNT(*) AS total FROM users u WHERE u.role = 'customer' ${whereSql}`,
+    values
+  );
+  const [customers] = await pool.execute<RowDataPacket[]>(
+    `SELECT u.id, u.full_name AS "fullName", u.email, u.phone,
+      COUNT(o.id) AS "orderCount",
+      COALESCE(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_paise ELSE 0 END), 0) AS "totalSpentPaise",
+      u.created_at AS "createdAt"
+     FROM users u LEFT JOIN orders o ON o.user_id = u.id
+     WHERE u.role = 'customer' ${whereSql}
+     GROUP BY u.id ORDER BY u.created_at DESC LIMIT ? OFFSET ?`,
+    [...values, limit, offset]
+  );
+  const total = Number(countRows[0]?.total || 0);
+  res.json({ items: customers, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+}));
+
 router.get('/orders', asyncHandler(async (req, res) => {
-  const status = typeof req.query.status === 'string' ? req.query.status : undefined;
+  const page = parsePositiveInt(req.query.page, 1, 100000);
+  const limit = parsePositiveInt(req.query.limit, 50, 100);
+  const offset = (page - 1) * limit;
+  const filters: string[] = [];
+  const values: string[] = [];
+  if (typeof req.query.status === 'string') {
+    if (!['processing', 'shipped', 'delivered', 'cancelled'].includes(req.query.status)) {
+      throw new HttpError(400, 'Invalid order status filter', 'VALIDATION_ERROR');
+    }
+    filters.push('o.status = ?');
+    values.push(req.query.status);
+  }
+  const search = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+  if (search) {
+    const term = `%${search}%`;
+    filters.push('(o.order_number LIKE ? OR u.full_name LIKE ? OR u.email LIKE ? OR o.shipping_phone LIKE ? OR o.status LIKE ? OR EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.id AND oi.title_snapshot LIKE ?))');
+    values.push(term, term, term, term, term, term);
+  }
+  const whereSql = filters.length ? `WHERE ${filters.join(' AND ')}` : '';
+  const [countRows] = await pool.execute<(RowDataPacket & { total: string })[]>(
+    `SELECT COUNT(*) AS total FROM orders o JOIN users u ON u.id = o.user_id ${whereSql}`,
+    values
+  );
   const [orders] = await pool.execute<RowDataPacket[]>(
     `SELECT o.id, o.order_number AS "orderNumber", o.user_id AS "userId",
       u.full_name AS "customerName", u.email AS "customerEmail",
@@ -523,11 +629,27 @@ router.get('/orders', asyncHandler(async (req, res) => {
       o.total_paise AS "totalPaise", o.created_at AS "createdAt"
      FROM orders o
      JOIN users u ON u.id = o.user_id
-     ${status ? 'WHERE o.status = ?' : ''}
-     ORDER BY o.created_at DESC LIMIT 200`,
-    status ? [status] : []
+     ${whereSql}
+     ORDER BY o.created_at DESC LIMIT ? OFFSET ?`,
+    [...values, limit, offset]
   );
-  res.json({ items: orders });
+  if (orders.length) {
+    const ids = orders.map(order => order.id);
+    const placeholders = ids.map(() => '?').join(', ');
+    const [orderItems] = await pool.execute<(RowDataPacket & { orderId: number })[]>(
+      `SELECT order_id AS "orderId", title_snapshot AS title, quantity
+       FROM order_items WHERE order_id IN (${placeholders}) ORDER BY order_id, id`,
+      ids
+    );
+    const itemsByOrder = new Map<string, RowDataPacket[]>();
+    for (const item of orderItems) {
+      const key = String(item.orderId);
+      itemsByOrder.set(key, [...(itemsByOrder.get(key) ?? []), item]);
+    }
+    for (const order of orders) order.items = itemsByOrder.get(String(order.id)) ?? [];
+  }
+  const total = Number(countRows[0]?.total || 0);
+  res.json({ items: orders, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
 }));
 
 router.get('/orders/:id', asyncHandler(async (req, res) => {

@@ -1,11 +1,12 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { BookService } from '../../core/services/book.service';
 import { BookCardComponent } from '../../shared/components/book-card/book-card.component';
 import { Book } from '../../core/models/book.model';
+import { BackendAuthor, BackendPublisher } from '../../core/models/api.model';
 
 const RECENT_KEY = 'bh_recent_searches';
 const MAX_RECENT = 5;
@@ -50,17 +51,19 @@ function getSuggestion(term: string): string | null {
     <span>Catalog</span>
     <span class="crumb-sep" *ngIf="category !== 'All'">›</span>
     <span *ngIf="category !== 'All'" class="crumb-current">{{ category }}</span>
+    <span class="crumb-sep" *ngIf="subject !== 'All'">›</span>
+    <span *ngIf="subject !== 'All'" class="crumb-current">{{ subject }}</span>
   </nav>
 
   <!-- Page Header -->
   <div class="catalog-head">
     <div class="head-info">
-      <div class="eyebrow">BOOKHAVEN SHELVES</div>
+      <div class="eyebrow">RAGA BOOKS SHELVES</div>
       <h1 class="page-title">{{category === 'All' ? 'Stories & Works for the Curious.' : category}}</h1>
       <p class="head-desc">Discover timeless Tamil classics, translations and award-winning literature.</p>
     </div>
     <div class="count-pill">
-      <span class="count-num">{{filtered.length}}</span>
+        <span class="count-num">{{totalBooks}}</span>
       <span>TITLES FOUND</span>
     </div>
   </div>
@@ -114,15 +117,36 @@ function getSuggestion(term: string): string | null {
           </select>
         </div>
 
+        <div class="filter-group">
+          <label class="filter-label">Subject</label>
+          <select class="form-control custom-select" [(ngModel)]="subject" (change)="apply()">
+            <option>All</option>
+            <option *ngFor="let x of subjects">{{x}}</option>
+          </select>
+        </div>
+
         <!-- Language Dropdown -->
         <div class="filter-group">
           <label class="filter-label">Language</label>
           <select class="form-control custom-select" [(ngModel)]="language" (change)="apply()">
             <option>All</option>
-            <option>Tamil</option>
-            <option>English</option>
-            <option>Malayalam</option>
-            <option>Hindi</option>
+            <option *ngFor="let x of languages">{{x}}</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Author</label>
+          <select class="form-control custom-select" [(ngModel)]="author" (change)="apply()">
+            <option value="">All Authors</option>
+            <option *ngFor="let x of authors" [value]="x.slug">{{x.name}}</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Publisher</label>
+          <select class="form-control custom-select" [(ngModel)]="publisher" (change)="apply()">
+            <option value="">All Publishers</option>
+            <option *ngFor="let x of publishers" [value]="x.slug">{{x.name}}</option>
           </select>
         </div>
 
@@ -139,7 +163,7 @@ function getSuggestion(term: string): string | null {
 
         <div class="diaspora-note">
           <b>Diaspora Postal Dispatch</b>
-          <p>We deliver globally to Singapore, Malaysia, USA, UK, UAE and Sri Lanka with careful archival packaging.</p>
+          <p>Contact Raga Books to confirm delivery availability for your address.</p>
         </div>
       </div>
     </aside>
@@ -161,15 +185,15 @@ function getSuggestion(term: string): string | null {
       <!-- Results Toolbar -->
       <div class="results-toolbar">
         <div class="results-stats">
-          <span>Showing <b>{{filtered.length}}</b> book{{filtered.length !== 1 ? 's' : ''}}</span>
+          <span>Showing <b>{{filtered.length}}</b> of {{totalBooks}} book{{totalBooks !== 1 ? 's' : ''}}</span>
         </div>
         <div class="sort-wrapper">
           <label class="sort-label">Sort by:</label>
           <select class="form-control sort-select" [(ngModel)]="sort" (change)="apply()">
-            <option value="featured">Featured & Curated</option>
+            <option value="newest">Newest</option>
             <option value="price-low">Price: Low to High</option>
             <option value="price-high">Price: High to Low</option>
-            <option value="rating">Highest Rated</option>
+            <option value="title">Title</option>
           </select>
         </div>
       </div>
@@ -179,29 +203,37 @@ function getSuggestion(term: string): string | null {
         <app-book-card *ngFor="let b of filtered" [book]="b"/>
       </div>
 
+      <nav class="catalog-pagination" *ngIf="totalPages > 1" aria-label="Catalog pages">
+        <button class="btn btn-outline btn-sm" (click)="changePage(page - 1)" [disabled]="page <= 1">Previous</button>
+        <span>Page {{page}} of {{totalPages}}</span>
+        <button class="btn btn-outline btn-sm" (click)="changePage(page + 1)" [disabled]="page >= totalPages">Next</button>
+      </nav>
+
       <!-- Empty State -->
       <div class="catalog-empty" *ngIf="!filtered.length">
         <div class="empty-icon-wrap">📚</div>
-        <h2 class="empty-heading">No books found for "{{term || category}}"</h2>
+        <h2 class="empty-heading">No books found for "{{term || (subject !== 'All' ? subject : category)}}"</h2>
         <p class="empty-subtext">Try refining your search keyword, exploring our broad genres, or requesting a special print.</p>
         <div class="empty-suggestions">
-          <a routerLink="/books" [queryParams]="{category:'Tamil Fiction'}" class="btn btn-outline btn-sm">Tamil Fiction</a>
-          <a routerLink="/books" [queryParams]="{category:'Children'}" class="btn btn-outline btn-sm">Children's Books</a>
           <a routerLink="/contact" class="btn btn-gold btn-sm">Request a Book 📬</a>
         </div>
       </div>
 
       <!-- SEO Literary Content Block -->
       <section class="seo-literary-box modern-card">
-        <h3>Curated Tamil & World Literature at BookHaven</h3>
-        <p>BookHaven preserves and promotes over 73,000+ timeless titles spanning classical Sangam poetry, historic Chola epics by Kalki Krishnamurthy, modern realism by Sundara Ramaswamy, and celebrated international translations. Direct publisher prints guaranteed.</p>
+        <h3>Curated Tamil & World Literature at Raga Books</h3>
+        <p>Explore books in Tamil, English, Malayalam, and other languages. Search by title, author, translator, subject, publisher, edition, format, ISBN, or release year.</p>
         <div class="seo-links-row">
-          <span class="seo-tag">Trending:</span>
-          <a routerLink="/books" [queryParams]="{q:'Ponniyin Selvan'}">Ponniyin Selvan 5 Volumes</a> ·
-          <a routerLink="/books" [queryParams]="{q:'Thirukkural'}">Thirukkural Bilingual</a> ·
-          <a routerLink="/books" [queryParams]="{category:'Historical Fiction'}">Chola Dynasty Novels</a> ·
-          <a routerLink="/books" [queryParams]="{q:'Sundara Ramaswamy'}">Sundara Ramaswamy Works</a> ·
-          <a routerLink="/books" [queryParams]="{language:'Tamil'}">Modern Tamil Poetry</a>
+          <span class="seo-tag">Categories:</span>
+          <ng-container *ngFor="let categoryName of categories; let last = last">
+            <a routerLink="/books" [queryParams]="{category: categoryName}">{{categoryName}}</a><span *ngIf="!last"> · </span>
+          </ng-container>
+          <ng-container *ngIf="subjects.length">
+            <span class="seo-tag">Subjects:</span>
+            <ng-container *ngFor="let subjectName of subjects; let last = last">
+              <a routerLink="/books" [queryParams]="{subject: subjectName}">{{subjectName}}</a><span *ngIf="!last"> · </span>
+            </ng-container>
+          </ng-container>
         </div>
       </section>
     </section>
@@ -490,6 +522,7 @@ function getSuggestion(term: string): string | null {
 .seo-tag { font-weight: 700; color: var(--forest); margin-right: 4px; }
 .seo-links-row a { color: var(--terra); text-decoration: none; font-weight: 600; }
 .seo-links-row a:hover { text-decoration: underline; }
+.catalog-pagination { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 28px 0; }
 
 @media (max-width: 960px) {
   .catalog-layout { grid-template-columns: 1fr; }
@@ -504,36 +537,59 @@ function getSuggestion(term: string): string | null {
 export class CatalogComponent implements OnInit {
   private svc = inject(BookService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private titleService = inject(Title);
   private meta = inject(Meta);
 
   term = '';
   category = 'All';
+  subject = 'All';
   language = 'All';
+  author = '';
+  publisher = '';
   price = 'all';
-  sort = 'featured';
+  sort = 'newest';
+  page = 1;
+  totalPages = 0;
+  totalBooks = 0;
   filtered: Book[] = [];
   spellSuggestion = signal<string | null>(null);
   recentSearches = signal<string[]>([]);
 
   categories: string[] = [];
+  subjects: string[] = [];
+  languages: string[] = [];
+  authors: BackendAuthor[] = [];
+  publishers: BackendPublisher[] = [];
+  private searchRequestId = 0;
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit() {
     this.loadRecent();
     this.svc.getCategories().subscribe({
       next: (cats) => {
         if (cats?.length) {
-          this.categories = cats.map(c => c.name);
+          this.categories = cats.filter(c => c.parentId === null).map(c => c.name);
+          this.subjects = cats.filter(c => c.parentId !== null).map(c => c.name);
         }
       },
       error: () => {}
     });
+    this.svc.getAuthors().subscribe(items => this.authors = items.filter(a => (a.bookCount ?? 0) > 0));
+    this.svc.getPublishers().subscribe(items => this.publishers = items.filter(p => p.status !== 'inactive' && (p.bookCount ?? 0) > 0));
+    this.svc.getBookLanguages().subscribe(languages => this.languages = languages);
 
     this.route.queryParamMap.subscribe(p => {
+      // Subject currently shares the category master and book category field.
       this.category = p.get('category') || 'All';
+      this.subject = p.get('subject') || 'All';
+      this.language = p.get('language') || p.get('lang') || 'All';
+      this.author = p.get('author') || '';
+      this.publisher = p.get('publisher') || '';
       this.term = p.get('q') || '';
-      this.sort = p.get('sort') || 'featured';
-      this.apply();
+      this.sort = p.get('sort') || 'newest';
+      this.page = Math.max(1, Number(p.get('page')) || 1);
+      this.loadPage();
       if (this.term.trim()) {
         this.spellSuggestion.set(getSuggestion(this.term));
       }
@@ -541,30 +597,56 @@ export class CatalogComponent implements OnInit {
   }
 
   onTermChange(val: string) {
-    this.apply();
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.apply(), 250);
     this.spellSuggestion.set(val.trim() ? getSuggestion(val) : null);
   }
 
   apply() {
-    this.filtered = this.svc.search(this.term, this.category, this.language, this.sort)
-      .filter(b =>
-        this.price === 'all' ||
-        (this.price === 'under200' && b.price < 200) ||
-        (this.price === '200-400' && b.price >= 200 && b.price <= 400) ||
-        (this.price === 'over400' && b.price > 400)
-      );
+    this.page = 1;
+    this.loadPage();
     if (this.term.trim()) {
       this.saveRecent(this.term.trim());
     }
 
     const pageTitle = this.category !== 'All'
-      ? `${this.category} Books | BookHaven`
-      : (this.term.trim() ? `"${this.term.trim()}" Search Results | BookHaven` : 'Tamil & World Literature Books Catalogue | BookHaven');
+      ? `${this.category} Books | Raga Books`
+      : (this.term.trim() ? `"${this.term.trim()}" Search Results | Raga Books` : 'Tamil & World Literature Books Catalogue | Raga Books');
     this.titleService.setTitle(pageTitle);
     this.meta.updateTag({ name: 'description', content: `Browse our curated collection of ${this.category !== 'All' ? this.category : 'Tamil & World literature'} books. Fast shipping across India and international diaspora delivery.` });
     this.meta.updateTag({ property: 'og:title', content: pageTitle });
     this.meta.updateTag({ property: 'og:type', content: 'website' });
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
+  }
+
+  private loadPage(): void {
+    const requestId = ++this.searchRequestId;
+    const ranges: Record<string, { min?: number; max?: number }> = {
+      under200: { max: 19999 }, '200-400': { min: 20000, max: 40000 }, over400: { min: 40001 }
+    };
+    const range = ranges[this.price] || {};
+    this.svc.loadBooksPage({
+      q: this.term, category: this.category, subject: this.subject, language: this.language,
+      author: this.author, publisher: this.publisher,
+      minPricePaise: range.min, maxPricePaise: range.max,
+      sort: this.sort, page: this.page, limit: 24
+    }).subscribe(result => {
+      if (requestId !== this.searchRequestId) return;
+      this.filtered = result.items;
+      this.totalPages = result.pagination.pages || 0;
+      this.totalBooks = result.pagination.total || 0;
+      if (this.page > this.totalPages && this.totalPages > 0) {
+        this.page = this.totalPages;
+        this.loadPage();
+      }
+    });
+  }
+
+  changePage(page: number): void {
+    if (page < 1 || page > this.totalPages) return;
+    this.page = page;
+    this.loadPage();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   applySpelling() {
@@ -578,9 +660,10 @@ export class CatalogComponent implements OnInit {
   }
 
   clear() {
-    this.term = ''; this.category = 'All'; this.language = 'All';
-    this.price = 'all'; this.sort = 'featured';
+    this.term = ''; this.category = 'All'; this.subject = 'All'; this.language = 'All'; this.author = ''; this.publisher = '';
+    this.price = 'all'; this.sort = 'newest';
     this.spellSuggestion.set(null);
+    this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
     this.apply();
   }
 
