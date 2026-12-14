@@ -57,7 +57,7 @@ app.use(express.json({ limit: '1mb' }));
 
 app.use(`${basePath}/auth`, rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 20,
+  limit: env.NODE_ENV === 'test' ? 500 : 20,
   standardHeaders: 'draft-7',
   legacyHeaders: false
 }), authRoutes);

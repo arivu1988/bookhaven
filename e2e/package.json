@@ -1,0 +1,18 @@
+{
+  "name": "bookhaven-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright end-to-end frontend and API test automation for Raga Books (BookHaven)",
+  "scripts": {
+    "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=chromium",
+    "test:headed": "playwright test --project=chromium --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.2"
+  }
+}

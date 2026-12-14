@@ -101,9 +101,9 @@ router.delete('/items/:bookId', asyncHandler(async (req, res) => {
   const bookId = Number(req.params.bookId);
   if (!Number.isSafeInteger(bookId) || bookId < 1) throw new HttpError(400, 'Invalid book ID', 'VALIDATION_ERROR');
   await pool.execute(
-    `DELETE FROM cart_items ci
-     USING carts c
-     WHERE c.id = ci.cart_id AND c.user_id = ? AND c.status = 'active' AND ci.book_id = ?`,
+    `DELETE ci FROM cart_items ci
+     JOIN carts c ON c.id = ci.cart_id
+     WHERE c.user_id = ? AND c.status = 'active' AND ci.book_id = ?`,
     [req.user!.id, bookId]
   );
   res.json({ bookId, message: 'Item removed from shopping bag.' });
