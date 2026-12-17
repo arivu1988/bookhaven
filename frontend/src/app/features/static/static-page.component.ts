@@ -80,7 +80,7 @@ type PageMode =
             <span class="box-icon">🕒</span>
             <div>
               <b>Phone & Support Email</b>
-              <p><a href="tel:+919176651806">+91 91766 51806</a><br><a href="mailto:support@ragabooks.in">support@ragabooks.in</a></p>
+              <p><a href="tel:+919585702064">+91 95857 02064</a><br><a href="mailto:support@ragabooks.in">support@ragabooks.in</a></p>
               <small>Raga Books is owned by Ashok.</small>
             </div>
           </div>
@@ -91,8 +91,8 @@ type PageMode =
             <div>
               <b>Chat directly on WhatsApp</b>
               <p>Instant answers to queries about editions, stocks, and dispatch tracking.</p>
-              <a href="https://wa.me/919176651806" target="_blank" rel="noopener" class="btn btn-sm btn-whatsapp">
-                💬 Open WhatsApp (+91 91766 51806) ↗
+              <a href="https://wa.me/919585702064" target="_blank" rel="noopener" class="btn btn-sm btn-whatsapp">
+                💬 Open WhatsApp (+91 95857 02064) ↗
               </a>
             </div>
           </div>
@@ -228,7 +228,7 @@ type PageMode =
           <p>Search the catalogue by title, author, translator, subject, publisher, language, edition, format, ISBN, or publication year. Contact us if you need help finding a title.</p>
 
           <h3>3. Visit Raga Books</h3>
-          <p>Our store is at No. 33, Balaji Nagar, ND Street, Keelkattalai, Chennai, Tamil Nadu 600117. Contact us at +91 91766 51806 or support@ragabooks.in.</p>
+          <p>Our store is at No. 33, Balaji Nagar, ND Street, Keelkattalai, Chennai, Tamil Nadu 600117. Contact us at +91 95857 02064 or support@ragabooks.in.</p>
         }
 
         @else if (mode === 'delivery') {

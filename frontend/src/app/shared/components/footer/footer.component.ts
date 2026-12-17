@@ -141,13 +141,13 @@ import { FormsModule } from '@angular/forms';
                 <span class="wa-dot">●</span>
                 <div>
                   <span class="wa-title">WhatsApp Curator Help</span>
-                  <span class="wa-time">+91 91766 51806</span>
+                  <span class="wa-time">+91 95857 02064</span>
                 </div>
               </div>
-              <a href="https://wa.me/919176651806" target="_blank" rel="noopener" class="wa-btn">Chat ↗</a>
+              <a href="https://wa.me/919585702064" target="_blank" rel="noopener" class="wa-btn">Chat ↗</a>
             </div>
             <div class="support-contact">
-              <a href="tel:+919176651806">+91 91766 51806</a>
+              <a href="tel:+919585702064">+91 95857 02064</a>
               <a href="mailto:support@ragabooks.in">support@ragabooks.in</a>
             </div>
           </div>
