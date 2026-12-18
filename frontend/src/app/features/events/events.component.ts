@@ -159,14 +159,14 @@ const PAST_EVENTS: PastEvent[] = [];
   </section>
 
   <!-- RSVP MODAL (FE-11 STEP 3: RSVP form with email/phone confirmation) -->
-  <div class="modal-backdrop" *ngIf="activeRsvpEvent" (click)="activeRsvpEvent = null">
+  <div class="modal-backdrop" *ngIf="activeRsvpEvent">
     <div class="rsvp-modal" (click)="$event.stopPropagation()">
       <div class="modal-head">
         <div>
           <h3>RSVP for {{ activeRsvpEvent.title }}</h3>
           <small>{{ activeRsvpEvent.day }} {{ activeRsvpEvent.month }} 2024 · {{ activeRsvpEvent.time }}</small>
         </div>
-        <button class="close-btn" (click)="activeRsvpEvent = null">✕</button>
+        <button type="button" aria-label="Close" class="close-btn" (click)="activeRsvpEvent = null">✕</button>
       </div>
 
       @if (!confirmedTicket) {
@@ -282,7 +282,6 @@ const PAST_EVENTS: PastEvent[] = [];
     .rsvp-modal { background: #fff; border-radius: 8px; max-width: 520px; width: 100%; box-shadow: var(--shadow-lg); overflow: hidden; }
     .modal-head { padding: 18px 24px; background: #faf8f5; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
     .modal-head h3 { font: 600 18px 'Playfair Display'; color: var(--forest); margin: 0; }
-    .close-btn { border: none; background: transparent; font-size: 18px; cursor: pointer; color: var(--muted); }
     .rsvp-form { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
     .rsvp-form label { font-size: 11px; font-weight: 700; color: var(--forest); display: block; }
     .rsvp-form .form-control { margin-top: 6px; }

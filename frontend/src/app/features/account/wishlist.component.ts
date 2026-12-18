@@ -128,11 +128,11 @@ interface RestockAlert {
 
   <!-- NOTIFY MODAL CAPTURING EMAIL / PHONE (FE-18 STEP 2) -->
   @if (modalBook) {
-    <div class="modal-backdrop" (click)="modalBook = null">
+    <div class="modal-backdrop">
       <div class="notify-modal" (click)="$event.stopPropagation()">
         <div class="modal-head">
           <h3>Set Restock Alert 🔔</h3>
-          <button class="close-btn" (click)="modalBook = null">✕</button>
+          <button type="button" aria-label="Close" class="close-btn" (click)="modalBook = null">✕</button>
         </div>
         <p class="modal-sub">We'll alert you the moment <b>{{ modalBook.titleTamil || modalBook.title }}</b> is replenished.</p>
         <form (ngSubmit)="confirmNotify()">

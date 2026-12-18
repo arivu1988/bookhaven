@@ -78,7 +78,7 @@ interface PromoCode {
   <!-- ═══════════ INK-BLUE SIDEBAR (FE-28 STEP 1) ═══════════ -->
   <aside class="ink-sidebar">
     <div class="sidebar-brand">
-      <span class="brand-glyph">ப</span>
+      <span class="raga-logo" style="--logo-size: 40px" aria-hidden="true"></span>
       <div class="brand-text">
         <span class="brand-name">Raga Books</span>
         <span class="brand-badge">ADMIN CONSOLE</span>
@@ -1039,7 +1039,6 @@ interface PromoCode {
       border-right: 1px solid #1f2937;
     }
     .sidebar-brand { padding: 24px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #1f2937; }
-    .brand-glyph { font: 700 24px 'Noto Sans Tamil'; color: #c69b62; background: rgba(198,155,98,0.15); width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; }
     .brand-name { font: 700 18px 'Playfair Display'; color: #fff; display: block; }
     .brand-badge { font-size: 8px; font-weight: 800; letter-spacing: .12em; color: #9ca3af; }
 

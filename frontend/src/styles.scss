@@ -474,3 +474,39 @@ button.text-link {
   box-shadow: var(--shadow-md);
   border-color: var(--line);
 }
+
+
+/* Frame the original badges without stretching the JPEGs.
+   The cream badge is slightly left of center in its source file. */
+.raga-logo {
+  display: inline-block;
+  flex: none;
+  height: var(--logo-size, 40px);
+  aspect-ratio: 878 / 914;
+  border-radius: 50%;
+  background: url('/logo/logo_lightmode.jpg') 52.6% 48.2% / 192% auto no-repeat;
+}
+
+.raga-logo--teal {
+  background-image: url('/logo/logo-darkmode.jpg');
+  background-position: 50% 48.2%;
+}
+
+.modal-backdrop .close-btn,
+.restock-overlay .restock-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--forest);
+  font: 18px/1 sans-serif;
+  cursor: pointer;
+
+  &:hover, &:focus-visible { background: #f7f1e7; }
+  &:disabled { opacity: .5; cursor: wait; }
+}

@@ -39,7 +39,7 @@ const COUNTRY_CODES: CountryCode[] = [
 
       <div class="auth-card-head">
         <a routerLink="/" class="brand-link">
-          <div class="brand-emblem">ப</div>
+          <span class="raga-logo raga-logo--teal" style="--logo-size: 36px" aria-hidden="true"></span>
           <span class="brand-name">Raga Books</span>
         </a>
         <div class="eyebrow" style="margin-top: 14px;">READERS GUILD & SANCTUARY</div>
@@ -193,17 +193,6 @@ const COUNTRY_CODES: CountryCode[] = [
     }
     .auth-card-head { text-align: center; margin-bottom: 26px; }
     .brand-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--forest); }
-    .brand-emblem {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      background: var(--forest);
-      color: var(--gold-light);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font: 700 20px 'Noto Sans Tamil', serif;
-    }
     .brand-name { font: 700 24px 'Playfair Display', serif; }
 
     .auth-tabs {

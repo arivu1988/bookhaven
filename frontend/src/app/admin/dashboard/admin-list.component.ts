@@ -2,7 +2,9 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { catalogSlug } from './catalog-slug';
+import { firstValueFrom, forkJoin } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { BookService } from '../../core/services/book.service';
 import { AdminService } from '../../core/services/admin.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -16,7 +18,7 @@ interface AdminBookForm {
   translatorId: number | null;
   publisherId: number | null;
   categoryId: number | null;
-  subjectId: number | null;
+  originalCategoryId: number | null;
   languageCode: string;
   format: 'paperback' | 'hardcover';
   edition: string;
@@ -32,7 +34,7 @@ interface AdminBookForm {
 }
 
 const emptyAdminBookForm = (): AdminBookForm => ({
-  title: '', subtitle: '', authorId: null, translatorId: null, publisherId: null, categoryId: null, subjectId: null,
+  title: '', subtitle: '', authorId: null, translatorId: null, publisherId: null, categoryId: null, originalCategoryId: null,
   languageCode: '', format: 'paperback', edition: '', publicationYear: null, isbn13: '', pageCount: null,
   price: null, mrp: null, stockQuantity: 0, description: '', coverImageUrl: '', status: 'active'
 });
@@ -120,8 +122,8 @@ const emptyAdminBookForm = (): AdminBookForm => ({
                 <td><span class="cat-pill">{{ b.category }}</span><small *ngIf="b.subject"> · {{ b.subject }}</small> · {{ b.language }}</td>
                 <td><span style="font-size: 11px; font-weight: 700; color: var(--forest);">⚖️ {{ b.weight || (b.weightGrams ? b.weightGrams + 'g' : '300g') }}</span></td>
                 <td>
-                  <strong>{{ b.price | currency:'INR':'symbol':'1.0-0' }}</strong>
-                  <small class="muted strike">{{ b.mrp | currency:'INR':'symbol':'1.0-0' }}</small>
+                  <strong>{{ b.price | currency:'INR':'symbol':'1.0-2' }}</strong>
+                  <small class="muted strike">{{ b.mrp | currency:'INR':'symbol':'1.0-2' }}</small>
                 </td>
                 <td>
                   <span class="stock-badge" [class.out]="b.stock === 0" [class.low]="b.stock > 0 && b.stock <= 15">
@@ -237,14 +239,14 @@ const emptyAdminBookForm = (): AdminBookForm => ({
 
   <!-- ADD BOOK MODAL (FE-28) -->
   @if (showAddBookModal) {
-    <div class="modal-backdrop" (click)="showAddBookModal = false">
+    <div class="modal-backdrop">
       <div class="book-modal" (click)="$event.stopPropagation()">
         <div class="modal-head">
           <div>
             <h3>{{ editingBookId ? 'Edit Book Details' : 'Add New Book to Catalogue' }}</h3>
             <small class="muted">Use book descriptions and cover images only when Raga Books has permission to display them.</small>
           </div>
-          <button class="close-btn" (click)="showAddBookModal = false">✕</button>
+          <button type="button" aria-label="Close" class="close-btn" [disabled]="savingBook" (click)="closeBookModal()">✕</button>
         </div>
 
         <form #bookForm="ngForm" (ngSubmit)="submitNewBook()" class="modal-form">
@@ -280,15 +282,9 @@ const emptyAdminBookForm = (): AdminBookForm => ({
               </select>
             </label>
             <label>Category *
-              <select class="form-control" [(ngModel)]="newBook.categoryId" name="categoryId" (ngModelChange)="newBook.subjectId = null" required>
+              <select class="form-control" [(ngModel)]="newBook.categoryId" name="categoryId" required>
                 <option [ngValue]="null">Select category</option>
                 @for (category of rootCategories; track category.id) { <option [ngValue]="category.id">{{ category.name }}</option> }
-              </select>
-            </label>
-            <label>Subject
-              <select class="form-control" [(ngModel)]="newBook.subjectId" name="subjectId" [disabled]="!newBook.categoryId">
-                <option [ngValue]="null">No subject</option>
-                @for (subject of subjectCategories; track subject.id) { <option [ngValue]="subject.id">{{ subject.name }}</option> }
               </select>
             </label>
           </div>
@@ -327,24 +323,46 @@ const emptyAdminBookForm = (): AdminBookForm => ({
           </div>
 
           <div class="form-row-3">
-            <label>Selling Price (₹) *
-              <input class="form-control" type="number" [(ngModel)]="newBook.price" name="price" min="0.01" step="0.01" required />
+            <label>MRP (₹) *
+              <input class="form-control" type="number" [(ngModel)]="newBook.mrp" name="mrp" min="0.01" step="0.01" required />
             </label>
-            <label>MRP (₹)
-              <input class="form-control" type="number" [(ngModel)]="newBook.mrp" name="mrp" min="0.01" step="0.01" />
+            <label>Discount (%)
+              <select class="form-control" [(ngModel)]="discount" name="discount">
+                @if (discount === null) { <option [ngValue]="null">Keep existing price</option> }
+                @for (rate of discounts; track rate) {
+                  <option [ngValue]="rate">{{ rate }}%</option>
+                }
+              </select>
             </label>
+            <label>Selling Price (₹)
+              <input class="form-control" readonly [value]="sellingPricePaise === null ? '' : (sellingPricePaise / 100).toFixed(2)" />
+            </label>
+          </div>
             <label>Initial stock
               <input class="form-control" type="number" [(ngModel)]="newBook.stockQuantity" name="stockQuantity" min="0" max="1000000" required />
             </label>
-          </div>
 
           <label>Book Blurb / Description
             <textarea class="form-control" [(ngModel)]="newBook.description" name="description" rows="3" placeholder="Short description of the plot or themes..."></textarea>
           </label>
 
-          <label>Cover image URL
-            <input class="form-control" type="url" [(ngModel)]="newBook.coverImageUrl" name="coverImageUrl" maxlength="2048" placeholder="https://..." />
+          <label>Upload book cover
+            <input #coverInput class="form-control" type="file" accept="image/jpeg,image/png,image/webp"
+              [disabled]="savingBook" (change)="selectCover(coverInput.files?.[0])" />
+            <small>JPEG, PNG or WebP · Up to 5 MB and 24 MP. We fit any shape into an 800 × 1200 px cover with white padding.</small>
           </label>
+          @if (coverError) { <p role="alert" style="color: #a32919">{{ coverError }}</p> }
+          @if (coverFile) {
+            @if (coverPreview) {
+              <img [src]="coverPreview" alt="Selected book cover" width="100" height="150" style="object-fit: contain; background: white; outline: 1px solid var(--line)" />
+            }
+            <button type="button" class="btn btn-outline" [disabled]="savingBook"
+              (click)="coverInput.value = ''; resetCover()">Clear selection</button>
+          } @else {
+            <label>Or enter a cover image URL
+              <input class="form-control" type="url" [(ngModel)]="newBook.coverImageUrl" name="coverImageUrl" maxlength="2048" placeholder="https://..." />
+            </label>
+          }
 
           <label>Storefront status *
             <select class="form-control" [(ngModel)]="newBook.status" name="status" required>
@@ -355,10 +373,10 @@ const emptyAdminBookForm = (): AdminBookForm => ({
           </label>
 
           <div class="modal-foot">
-            <button class="btn btn-gold" type="submit" [disabled]="bookForm.invalid || savingBook || loadingBookReferences || !authors.length || !publishers.length || !categories.length">
+            <button class="btn btn-gold" type="submit" [disabled]="bookForm.invalid || (coverFile && !coverPreview) || savingBook || loadingBookReferences || !authors.length || !publishers.length || !categories.length">
               {{ editingBookId ? 'SAVE BOOK CHANGES' : 'PUBLISH TITLE TO STORE' }}
             </button>
-            <button class="btn btn-outline" type="button" (click)="showAddBookModal = false" [disabled]="savingBook">Cancel</button>
+            <button class="btn btn-outline" type="button" (click)="closeBookModal()" [disabled]="savingBook">Cancel</button>
           </div>
           <small class="muted" *ngIf="loadingBookReferences">Loading authors, publishers, and categories…</small>
           <small class="muted" *ngIf="!loadingBookReferences && (!authors.length || !publishers.length || !categories.length)">No existing authors, publishers, or categories were returned. Ask an administrator to add them before publishing a book.</small>
@@ -411,9 +429,8 @@ const emptyAdminBookForm = (): AdminBookForm => ({
     .modal-backdrop { position: fixed; inset: 0; background: rgba(36,61,53,0.6); z-index: 9999; display: grid; place-items: center; padding: 20px; }
     .book-modal { background: #fff; width: 100%; max-width: 600px; border-radius: 8px; padding: 32px; box-shadow: var(--shadow-lg); animation: popUp .2s ease; max-height: 90vh; overflow-y: auto; }
     @keyframes popUp { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+    .modal-head { position: sticky; top: -32px; z-index: 1; background: white; margin-top: -32px; padding-top: 32px; display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
     .modal-head h3 { font: 600 22px 'Playfair Display'; color: var(--forest); margin: 0; }
-    .close-btn { background: none; border: none; font-size: 18px; cursor: pointer; color: var(--muted); }
     .modal-form label { display: block; font-size: 11px; font-weight: 700; color: var(--forest); margin-bottom: 14px; }
     .modal-form .form-control { width: 100%; margin-top: 6px; }
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -461,10 +478,6 @@ export class AdminListComponent implements OnInit {
     return this.categories.filter(category => category.parentId === null);
   }
 
-  get subjectCategories(): BackendCategory[] {
-    return this.categories.filter(category => category.parentId === this.newBook.categoryId);
-  }
-
   ngOnInit() {
     this.route.data.subscribe(d => {
       this.title = d['title'] || 'Books';
@@ -475,7 +488,29 @@ export class AdminListComponent implements OnInit {
     });
   }
 
+  readonly discounts = [0, 5, 10, 15, 20, 25];
+  discount: number | null = 0;
+
+  private discountedPaise(mrpPaise: number, rate: number): number {
+    return Math.round(mrpPaise * (100 - rate) / 100);
+  }
+
+  get sellingPricePaise(): number | null {
+    const { mrp, price } = this.newBook;
+    if (mrp === null || mrp <= 0) return null;
+    if (this.discount === null) return Math.round(Number(price) * 100);
+    return this.discountedPaise(Math.round(mrp * 100), this.discount);
+  }
+
+  closeBookModal(): void {
+    if (this.savingBook) return;
+    this.resetCover();
+    this.showAddBookModal = false;
+  }
+
   openAddBookModal(): void {
+    this.discount = 0;
+    this.resetCover();
     this.editingBookId = null;
     this.editingBookSlug = '';
     this.newBook = emptyAdminBookForm();
@@ -500,6 +535,7 @@ export class AdminListComponent implements OnInit {
   }
 
   openEditBook(book: Book): void {
+    this.resetCover();
     const record = this.adminBookRecords.find(item => Number(item.id) === book.id);
     if (!record) {
       this.toast.error('Book details are still loading. Please try again.');
@@ -515,7 +551,7 @@ export class AdminListComponent implements OnInit {
       translatorId: Number(record.authors?.find((person: any) => person.authorRole === 'translator')?.id) || null,
       publisherId: Number(record.publisherId) || null,
       categoryId: Number(record.categories?.find((category: any) => category.parentId === null)?.id) || null,
-      subjectId: Number(record.categories?.find((category: any) => category.parentId !== null)?.id) || null,
+      originalCategoryId: Number(record.categories?.find((category: any) => category.parentId === null)?.id) || null,
       languageCode: record.languageCode || '',
       format: record.format === 'hardcover' ? 'hardcover' : 'paperback',
       edition: record.edition || '',
@@ -523,12 +559,15 @@ export class AdminListComponent implements OnInit {
       isbn13: record.isbn13 || '',
       pageCount: Number(record.pageCount) || null,
       price: Number(record.pricePaise || 0) / 100,
-      mrp: record.mrpPaise == null ? null : Number(record.mrpPaise) / 100,
+      mrp: Number(record.mrpPaise ?? record.pricePaise) / 100,
       stockQuantity: this.editingBookStock,
       description: record.description || '',
       coverImageUrl: record.coverImageUrl || '',
       status: record.status || 'active'
     };
+    this.discount = this.discounts.find(rate =>
+      this.discountedPaise(Number(record.mrpPaise ?? record.pricePaise), rate) === Number(record.pricePaise)
+    ) ?? null;
     this.showAddBookModal = true;
     this.loadingBookReferences = true;
     forkJoin({
@@ -745,20 +784,60 @@ export class AdminListComponent implements OnInit {
     });
   }
 
-  submitNewBook() {
+  coverFile?: File;
+  coverPreview = '';
+  coverError = '';
+
+  resetCover() {
+    if (this.coverPreview) URL.revokeObjectURL(this.coverPreview);
+    this.coverPreview = this.coverError = '';
+    this.coverFile = undefined;
+  }
+
+  ngOnDestroy() { this.resetCover(); }
+
+  async selectCover(file?: File) {
+    this.resetCover();
+    if (!file) return;
+    this.coverFile = file;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      this.coverError = 'Choose a JPEG, PNG or WebP image up to 5 MB.';
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      if (file !== this.coverFile) return;
+      const { naturalWidth: w, naturalHeight: h } = image;
+      if (w * h > 24000000) {
+        this.coverError = 'This image exceeds 24 megapixels. Choose a smaller file.';
+        return;
+      }
+      this.coverPreview = url;
+    } catch {
+      if (file === this.coverFile) this.coverError = 'Unable to read this image. Choose another file.';
+    } finally {
+      if (this.coverPreview !== url) URL.revokeObjectURL(url);
+    }
+  }
+
+  async submitNewBook() {
+    if (this.savingBook || (this.coverFile && !this.coverPreview)) return;
     const title = this.newBook.title.trim();
-    const price = Number(this.newBook.price);
-    const mrp = this.newBook.mrp === null ? null : Number(this.newBook.mrp);
+    const pricePaise = this.sellingPricePaise;
+    const mrpPaise = Math.round(Number(this.newBook.mrp) * 100);
     if (!title || !this.newBook.authorId || !this.newBook.publisherId || !this.newBook.categoryId ||
-        !this.newBook.languageCode || !Number.isFinite(price) || price <= 0) return;
-    if (mrp !== null && (!Number.isFinite(mrp) || mrp < price)) {
+        !this.newBook.languageCode || pricePaise === null || !Number.isSafeInteger(pricePaise) || pricePaise <= 0) return;
+    if (!Number.isSafeInteger(mrpPaise) || mrpPaise < pricePaise) {
       this.toast.show('MRP must be equal to or greater than the selling price.', 'error');
       return;
     }
 
-    const slugBase = title.toLowerCase()
-      .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'book';
+    const slugBase = catalogSlug(title) || 'book';
     const backendPayload = {
+      publisherId: Number(this.newBook.publisherId),
       title,
       subtitle: this.newBook.subtitle.trim() || null,
       slug: this.editingBookId ? this.editingBookSlug : `${slugBase}-${Date.now()}`,
@@ -770,13 +849,13 @@ export class AdminListComponent implements OnInit {
       pageCount: this.newBook.pageCount ? Number(this.newBook.pageCount) : null,
       publicationYear: this.newBook.publicationYear ? Number(this.newBook.publicationYear) : null,
       coverImageUrl: this.newBook.coverImageUrl.trim() || null,
-      pricePaise: Math.round(price * 100),
-      mrpPaise: mrp === null ? null : Math.round(mrp * 100),
+      pricePaise,
+      mrpPaise,
       stockQuantity: Number(this.newBook.stockQuantity),
       status: this.newBook.status,
       authorIds: [Number(this.newBook.authorId)],
       translatorIds: this.newBook.translatorId ? [Number(this.newBook.translatorId)] : [],
-      categoryIds: [this.newBook.categoryId, this.newBook.subjectId].filter((id): id is number => id !== null).map(Number)
+      categoryIds: [Number(this.newBook.categoryId)]
     };
 
     this.savingBook = true;
@@ -784,6 +863,7 @@ export class AdminListComponent implements OnInit {
     const isEditing = this.editingBookId !== null;
     const toastId = this.toast.loading(`${isEditing ? 'Saving' : 'Adding'} "${titleSnapshot}"...`);
     const finish = (message: string) => {
+      this.resetCover();
       this.bookService.refreshCatalog();
       this.toast.resolve(toastId, message, 'success');
       this.savingBook = false;
@@ -797,8 +877,20 @@ export class AdminListComponent implements OnInit {
       this.toast.resolve(toastId, this.toast.extractErrorMessage(err, `Could not ${isEditing ? 'update' : 'add'} this book.`), 'error');
     };
 
+    if (this.coverFile) {
+      try {
+        const { filename } = await firstValueFrom(this.adminService.uploadBookCover(this.coverFile));
+        backendPayload.coverImageUrl = new URL(`${environment.apiUrl}/covers/${filename}`, location.origin).href;
+      } catch (err) {
+        fail(err);
+        return;
+      }
+    }
     if (this.editingBookId !== null) {
-      const { stockQuantity, ...bookPayload } = backendPayload;
+      const { stockQuantity, categoryIds, ...details } = backendPayload;
+      const bookPayload = this.newBook.categoryId === this.newBook.originalCategoryId
+        ? details
+        : { ...details, categoryIds };
       this.adminService.updateBook(this.editingBookId, bookPayload).subscribe({
         next: res => {
           if (Number(stockQuantity) === this.editingBookStock) {

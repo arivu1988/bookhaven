@@ -30,7 +30,7 @@ import { ToastService } from '../../core/services/toast.service';
         <div class="card-glass-glow"></div>
         <div class="card-top">
           <div class="card-brand">
-            <span class="card-glyph">ப</span>
+            <span class="raga-logo" style="--logo-size: 32px" aria-hidden="true"></span>
             <span class="card-name">Raga Books</span>
           </div>
           <span class="card-badge">LITERARY GIFT VOUCHER</span>
@@ -236,7 +236,6 @@ import { ToastService } from '../../core/services/toast.service';
     }
     .card-top { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
     .card-brand { display: flex; align-items: center; gap: 8px; }
-    .card-glyph { font: 700 20px 'Noto Sans Tamil'; color: #c69b62; background: rgba(0,0,0,0.3); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(198,155,98,0.4); }
     .card-name { font: 600 18px 'Playfair Display'; letter-spacing: .08em; }
     .card-badge { font-size: 8px; font-weight: 800; letter-spacing: .14em; background: rgba(198,155,98,0.25); color: #e9cda7; padding: 4px 8px; border-radius: 2px; }
 

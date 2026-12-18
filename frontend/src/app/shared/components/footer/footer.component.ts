@@ -67,7 +67,7 @@ import { FormsModule } from '@angular/forms';
           <!-- Col 1: Brand & Literary Care -->
           <div class="footer-brand-col">
             <div class="footer-brand">
-              <div class="brand-badge">ப</div>
+              <span class="raga-logo" aria-hidden="true"></span>
               <span class="brand-text">Raga Books</span>
             </div>
             <p class="brand-tagline">Tamil Books & World Literature</p>
@@ -257,19 +257,6 @@ import { FormsModule } from '@angular/forms';
       align-items: center;
       gap: 10px;
       margin-bottom: 12px;
-    }
-    .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      background: var(--gold);
-      color: var(--forest);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 20px;
-      font-family: 'Noto Sans Tamil', serif;
     }
     .brand-text {
       font: 700 24px 'Playfair Display', Georgia, serif;

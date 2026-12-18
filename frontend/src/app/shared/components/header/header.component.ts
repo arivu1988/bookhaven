@@ -170,9 +170,7 @@ const QUICK_CHIPS = [
       <div class="header-inner">
         <!-- Brand Logo -->
         <a routerLink="/" class="logo-brand" aria-label="Raga Books Home">
-          <div class="logo-emblem">
-            <span class="logo-tamil">ப</span>
-          </div>
+          <span class="raga-logo raga-logo--teal" aria-hidden="true"></span>
           <div class="logo-copy">
             <span class="brand-title">Raga Books</span>
             <span class="brand-subtitle">STORIES WORTH KEEPING</span>
@@ -219,7 +217,7 @@ const QUICK_CHIPS = [
               <button class="logout-chip-btn" (click)="logout()" title="Sign Out">✕</button>
             </div>
           } @else {
-            <a routerLink="/sign-in" class="login-btn" title="Sign In to your account">
+            <a routerLink="/sign-in" class="login-btn" aria-label="Login" title="Sign In to your account">
               <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
               <span>Login</span>
             </a>
@@ -349,16 +347,16 @@ const QUICK_CHIPS = [
     </div>
 
     <!-- Mobile Drawer Overlay -->
-    <div class="drawer-overlay" [class.open]="drawerOpen()" (click)="closeDrawer()" aria-hidden="true"></div>
+    <div class="drawer-overlay" [class.open]="drawerOpen()" aria-hidden="true"></div>
 
     <!-- Mobile Slide-in Drawer -->
     <aside class="mobile-drawer" [class.open]="drawerOpen()" aria-label="Mobile navigation">
       <div class="drawer-header">
         <div class="drawer-brand">
-          <div class="logo-emblem-sm">ப</div>
+          <span class="raga-logo" style="--logo-size: 32px" aria-hidden="true"></span>
           <span class="drawer-title">Raga Books</span>
         </div>
-        <button class="drawer-close-btn" (click)="closeDrawer()" aria-label="Close menu">✕</button>
+        <button type="button" class="drawer-close-btn" (click)="closeDrawer()" aria-label="Close menu">✕</button>
       </div>
 
       <div class="drawer-body">
@@ -435,14 +433,14 @@ const QUICK_CHIPS = [
     </a>
 
     <!-- Mini-Cart Slide-out Drawer -->
-    <div class="mini-cart-backdrop" *ngIf="cartService.isMiniCartOpen()" (click)="cartService.toggleMiniCart(false)">
+    <div class="mini-cart-backdrop" *ngIf="cartService.isMiniCartOpen()">
       <aside class="mini-cart-drawer" (click)="$event.stopPropagation()">
         <div class="mc-head">
           <div class="mc-head-title">
             <h3>Shopping Bag</h3>
             <span class="mc-count-badge">{{ cartCount() }} items</span>
           </div>
-          <button class="mc-close" (click)="cartService.toggleMiniCart(false)">✕</button>
+          <button type="button" aria-label="Close" class="mc-close" (click)="cartService.toggleMiniCart(false)">✕</button>
         </div>
 
         <!-- Free shipping bar -->
@@ -643,29 +641,12 @@ const QUICK_CHIPS = [
 
     /* Brand Logo */
     .logo-brand {
+      --logo-size: 52px;
       display: flex;
       align-items: center;
       gap: 10px;
       text-decoration: none;
       flex-shrink: 0;
-    }
-    .logo-emblem {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--forest) 0%, #0d221a 100%);
-      border: 1.5px solid var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 10px rgba(23, 51, 41, 0.18);
-    }
-    .logo-tamil {
-      font-family: 'Noto Sans Tamil', serif;
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--gold-light);
-      line-height: 1;
     }
     .logo-copy {
       display: flex;
@@ -1206,18 +1187,6 @@ const QUICK_CHIPS = [
       align-items: center;
       gap: 10px;
     }
-    .logo-emblem-sm {
-      width: 32px;
-      height: 32px;
-      background: var(--gold);
-      color: var(--forest);
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 18px;
-    }
     .drawer-title {
       font-family: 'Playfair Display', serif;
       font-size: 18px;
@@ -1525,6 +1494,7 @@ const QUICK_CHIPS = [
       .mega-dropdown-panel { display: none; }
     }
     @media (max-width: 820px) {
+      .logo-brand { --logo-size: 44px; gap: 8px; }
       .primary-nav, .quick-chips-strip { display: none; }
       .utility-left .util-item:not(:first-child), .utility-left .util-sep { display: none; }
       .hamburger-btn { display: flex; }
@@ -1534,10 +1504,23 @@ const QUICK_CHIPS = [
       .cart-pill-btn { padding: 9px 12px; }
     }
     @media (max-width: 520px) {
+      .header-inner { padding: 10px 12px; gap: 6px; flex-wrap: wrap; }
+      .header-actions { gap: 4px; }
+      .login-btn span, .user-avatar { display: none; }
+      .login-btn, .cart-pill-btn, .action-circle-btn, .hamburger-btn {
+        width: 36px; height: 36px; padding: 0; justify-content: center;
+      }
+      .user-name-chip { gap: 4px; padding: 5px; }
+      .user-name-label { max-width: 48px; }
+      .logo-brand { --logo-size: 36px; gap: 7px; }
       .search-container { display: none; }
       .brand-title { font-size: 20px; }
       .brand-subtitle { display: none; }
       .utility-strip { display: none; }
+    }
+    @media (max-width: 350px) {
+      .brand-title { font-size: 17px; }
+      .header-inner { padding-inline: 8px; }
     }
   `],
 })

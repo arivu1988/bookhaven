@@ -53,8 +53,12 @@ export class AdminService {
     return this.http.get<{ items: BackendPublisher[] }>(`${environment.apiUrl}/admin/publishers`);
   }
 
+  uploadBookCover(file: File) {
+    return this.http.post<{ filename: string }>(`${environment.apiUrl}/admin/book-covers`, file);
+  }
+
   createBook(book: {
-    publisherId?: number | null;
+    publisherId: number;
     title: string;
     subtitle?: string | null;
     slug: string;

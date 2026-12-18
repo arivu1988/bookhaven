@@ -1,3 +1,4 @@
+import { readCover, uploadCover } from '../lib/book-covers';
 import { Router } from 'express';
 import { z } from 'zod';
 import { parse as parseCsv } from 'csv-parse/sync';
@@ -9,6 +10,7 @@ import { heroSlideSchema, listHeroSlides, MAX_HERO_SLIDES } from '../lib/hero-sl
 import { authenticate, requireAdmin } from '../middleware/authenticate';
 import { validateBody } from '../middleware/validate';
 
+const slugPattern = /^[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:-[\p{L}\p{N}][\p{L}\p{N}\p{M}]*)*$/u;
 const router = Router();
 router.use(authenticate, requireAdmin);
 router.use((req, res, next) => {
@@ -109,10 +111,10 @@ router.get('/audit-logs', asyncHandler(async (req, res) => {
 }));
 
 const bookFields = z.object({
-  publisherId: z.number().int().positive(),
+  publisherId: z.number({ required_error: 'publisherId is required' }).int().positive(),
   title: z.string().trim().min(1).max(500),
   subtitle: z.string().trim().max(500).nullable().optional(),
-  slug: z.string().trim().min(1).max(550).regex(/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u),
+  slug: z.string().trim().min(1).max(550).regex(slugPattern),
   description: z.string().max(50000).nullable().optional(),
   isbn13: z.string().regex(/^\d{13}$/).nullable().optional(),
   languageCode: z.string().trim().regex(/^[a-zA-Z-]{2,10}$/),
@@ -142,6 +144,8 @@ const bookSchema = bookFields.extend({
     context.addIssue({ code: z.ZodIssueCode.custom, path: ['publicationYear'], message: 'Publication year must match publicationDate' });
   }
 });
+
+router.post('/book-covers', readCover, uploadCover);
 
 router.get('/books', asyncHandler(async (req, res) => {
   const page = parsePositiveInt(req.query.page, 1, 100000);
@@ -284,7 +288,7 @@ router.post('/books/import', asyncHandler(async (req, res) => {
         }
         return Number(raw);
       };
-      if (!row.title || row.title.length > 500 || !row.slug || !/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u.test(row.slug)) {
+      if (!row.title || row.title.length > 500 || !row.slug || !slugPattern.test(row.slug)) {
         throw new HttpError(400, `Invalid title or slug at CSV row ${i + 2}`, 'INVALID_CSV');
       }
       const pricePaise = integer('pricePaise')!;
@@ -378,7 +382,7 @@ router.patch('/books/:id', validateBody(bookFields.partial()), asyncHandler(asyn
   }
 }));
 
-const slug = z.string().trim().min(1).max(220).regex(/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u);
+const slug = z.string().trim().min(1).max(220).regex(slugPattern);
 const publisherFields = z.object({
   name: z.string().trim().min(1).max(200), slug, description: z.string().nullable().optional(),
   logoUrl: webUrl.nullable().optional(), websiteUrl: webUrl.nullable().optional(), status: z.enum(['active', 'inactive']).optional()

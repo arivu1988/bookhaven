@@ -24,7 +24,7 @@ type DeliveryOption = 'standard' | 'express' | 'international';
   <header class="checkout-minimal-head">
     <div class="container head-flex">
       <a routerLink="/" class="min-brand">
-        <span class="brand-glyph">ப</span>
+        <span class="raga-logo" style="--logo-size: 32px" aria-hidden="true"></span>
         <span class="brand-name">Raga Books</span>
       </a>
       <div class="secure-badge">
@@ -415,7 +415,6 @@ type DeliveryOption = 'standard' | 'express' | 'international';
     .checkout-minimal-head { background: var(--forest); color: #fff; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
     .head-flex { display: flex; justify-content: space-between; align-items: center; }
     .min-brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: #fff; }
-    .brand-glyph { font: 700 24px 'Playfair Display'; color: var(--gold); }
     .brand-name { font: 700 20px 'Playfair Display'; letter-spacing: -0.02em; }
     .secure-badge { font-size: 11px; color: var(--gold); }
     .back-cart-link { color: rgba(255,255,255,0.7); font-size: 11px; text-decoration: none; }

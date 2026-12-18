@@ -109,11 +109,11 @@ import { ToastService } from '../../../core/services/toast.service';
 
   <!-- Inline Notify Modal -->
   @if (showNotifyModal()) {
-    <div class="restock-overlay" (click)="showNotifyModal.set(false)">
+    <div class="restock-overlay">
       <div class="restock-card" (click)="$event.stopPropagation()">
         <div class="restock-head">
           <h4>Restock Alert</h4>
-          <button class="restock-close" (click)="showNotifyModal.set(false)">✕</button>
+          <button type="button" aria-label="Close" class="restock-close" (click)="showNotifyModal.set(false)">✕</button>
         </div>
         <p>We'll notify you the moment <b>{{ book.titleTamil || book.title }}</b> is back in print.</p>
         <input class="form-control" [(ngModel)]="notifyContact" placeholder="Email or WhatsApp number" />
@@ -499,7 +499,6 @@ import { ToastService } from '../../../core/services/toast.service';
       margin-bottom: 6px;
     }
     .restock-head h4 { font: 700 15px 'Playfair Display'; color: var(--forest); margin: 0; }
-    .restock-close { background: none; border: none; font-size: 16px; cursor: pointer; color: var(--muted); }
     .restock-card p { font-size: 11px; color: #555; margin-bottom: 12px; line-height: 1.4; }
     .restock-actions { display: flex; gap: 8px; margin-top: 10px; }
 

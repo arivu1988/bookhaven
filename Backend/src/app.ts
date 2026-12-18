@@ -1,3 +1,4 @@
+import { serveCovers } from './lib/book-covers';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -28,6 +29,7 @@ app.use(cors({
   origin: env.FRONTEND_ORIGIN.split(',').map((origin) => origin.trim()),
   credentials: true
 }));
+app.use(basePath + '/covers', serveCovers);
 app.use(rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 300,

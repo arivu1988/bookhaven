@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
+import { catalogSlug } from './catalog-slug';
 import { AdminService } from '../../core/services/admin.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BackendAuthor, BackendCategory, BackendPublisher } from '../../core/models/api.model';
@@ -142,7 +143,7 @@ type MasterRecord = BackendAuthor | BackendPublisher | BackendCategory;
     .list-head input { max-width:250px; margin:0; }
     .record { display:flex; justify-content:space-between; align-items:center; gap:12px; border-top:1px solid #edf0ed; padding:12px 0; }
     .record-main { min-width:0; display:flex; flex-direction:column; gap:4px; }
-    .record-main small { color:#758078; font-size:11px; overflow-wrap:anywhere; }
+    .record-main small { color:#58645c; font: 13px/1.6 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; overflow-wrap:anywhere; }
     .loading,.empty { color:#758078; padding:24px 0; font-size:13px; }
     @media(max-width:760px) { .master-layout { grid-template-columns:1fr; } .page-head { align-items:flex-start; flex-direction:column; } }
     @media(max-width:480px) { .masters-page { padding:24px 14px 48px; } .master-form,.master-list { padding:16px; } .list-head { align-items:stretch; flex-direction:column; } .list-head input { max-width:none; } .record { align-items:flex-start; flex-direction:column; } }
@@ -209,7 +210,7 @@ export class AdminMastersComponent implements OnInit {
   save(): void {
     const name = String(this.draft['name'] || '').trim();
     if (!name) return;
-    const payload: Record<string, unknown> = { ...this.draft, name, slug: this.slugify(String(this.draft['slug'] || name)) };
+    const payload: Record<string, unknown> = { ...this.draft, name, slug: catalogSlug(String(this.draft['slug'] || name)) };
     if (this.kind === 'authors') payload['biography'] = String(this.draft['biography'] || '').trim() || null;
     if (this.kind !== 'authors') payload['description'] = String(this.draft['description'] || '').trim() || null;
     if (this.kind === 'publishers') {
@@ -282,11 +283,6 @@ export class AdminMastersComponent implements OnInit {
     if (kind === 'authors') return { name: '', slug: '', biography: '' };
     if (kind === 'publishers') return { name: '', slug: '', description: '', logoUrl: '', websiteUrl: '', status: 'active' };
     return { name: '', slug: '', description: '', parentId: null, sortOrder: 0, isActive: true };
-  }
-
-  private slugify(value: string): string {
-    return value.trim().toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 220);
   }
 
   private loadPublishers(): void {

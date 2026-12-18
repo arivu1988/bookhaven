@@ -312,14 +312,14 @@ interface Review {
   </section>
 
   <!-- LOOK INSIDE SAMPLE MODAL -->
-  <div class="modal-backdrop" *ngIf="showSampleModal" (click)="showSampleModal = false">
+  <div class="modal-backdrop" *ngIf="showSampleModal">
     <div class="sample-modal" (click)="$event.stopPropagation()">
       <div class="modal-head">
         <div>
           <h3>Look Inside: {{ book.titleTamil || book.title }}</h3>
           <small>Sample Pages Preview</small>
         </div>
-        <button class="close-btn" (click)="showSampleModal = false">✕</button>
+        <button type="button" aria-label="Close" class="close-btn" (click)="showSampleModal = false">✕</button>
       </div>
       <div class="modal-content">
         <div class="sample-page" *ngFor="let page of samplePages; let idx = index">
@@ -334,14 +334,14 @@ interface Review {
   </div>
 
   <!-- WRITE REVIEW MODAL -->
-  <div class="modal-backdrop" *ngIf="showReviewModal" (click)="showReviewModal = false">
+  <div class="modal-backdrop" *ngIf="showReviewModal">
     <div class="review-modal" (click)="$event.stopPropagation()">
       <div class="modal-head">
         <div>
           <h3>Write a Reader Review</h3>
           <small>Share your thoughts on {{ book.titleTamil || book.title }}</small>
         </div>
-        <button class="close-btn" (click)="showReviewModal = false">✕</button>
+        <button type="button" aria-label="Close" class="close-btn" (click)="showReviewModal = false">✕</button>
       </div>
 
       <form (ngSubmit)="submitReview()" class="review-form">
@@ -550,7 +550,6 @@ interface Review {
     .sample-modal, .review-modal { background: #fff; border-radius: var(--radius-md); max-width: 600px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-xl); }
     .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 28px; border-bottom: 1px solid var(--line); background: #fbf7ee; }
     .modal-head h3 { font: 700 18px 'Playfair Display'; color: var(--forest); margin: 0; }
-    .close-btn { border: none; background: transparent; font-size: 20px; cursor: pointer; color: var(--muted); }
     .modal-content { padding: 28px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
     .sample-page { border: 1px dashed var(--line); padding: 22px; border-radius: 6px; background: #fbf9f4; }
     .page-num { font-size: 10px; font-weight: 800; color: var(--gold-dark); letter-spacing: .12em; margin-bottom: 10px; }

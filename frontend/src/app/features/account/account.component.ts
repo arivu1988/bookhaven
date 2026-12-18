@@ -462,14 +462,14 @@ interface ReadingList {
   </div>
 
   <!-- CANCEL / RETURN / REFUND MODAL (FE-17 STEP 4) -->
-  <div class="modal-backdrop" *ngIf="activeReturnOrder" (click)="activeReturnOrder = null">
+  <div class="modal-backdrop" *ngIf="activeReturnOrder">
     <div class="return-modal" (click)="$event.stopPropagation()">
       <div class="modal-head">
         <div>
           <h3>Return / Refund Request</h3>
           <small>Order {{ activeReturnOrder.id }}</small>
         </div>
-        <button class="close-btn" (click)="activeReturnOrder = null">✕</button>
+        <button type="button" aria-label="Close" class="close-btn" (click)="activeReturnOrder = null">✕</button>
       </div>
 
       <form (ngSubmit)="submitReturnRequest()" class="return-form">
@@ -625,7 +625,6 @@ interface ReadingList {
     .return-modal { background: #fff; border-radius: 8px; max-width: 500px; width: 100%; box-shadow: var(--shadow-lg); overflow: hidden; }
     .modal-head { padding: 16px 20px; background: #faf8f5; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
     .modal-head h3 { font: 600 18px 'Playfair Display'; color: var(--forest); margin: 0; }
-    .close-btn { border: none; background: transparent; font-size: 18px; cursor: pointer; color: var(--muted); }
     .return-form { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
     .photo-upload-zone { border: 2px dashed var(--line); border-radius: 4px; padding: 20px; text-align: center; color: var(--muted); font-size: 12px; cursor: pointer; }
 

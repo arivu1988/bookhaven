@@ -58,7 +58,7 @@ import { LoadingService } from '../../../core/services/loading.service';
 
               <!-- Center Binding Spine -->
               <div class="book-center-spine">
-                <span class="spine-glyph">ப</span>
+                <span class="raga-logo" style="--logo-size: 10px" aria-hidden="true"></span>
               </div>
             </div>
           </div>
@@ -314,13 +314,6 @@ import { LoadingService } from '../../../core/services/loading.service';
       z-index: 4;
     }
 
-    .spine-glyph {
-      font-family: 'Noto Sans Tamil', serif;
-      font-size: 9px;
-      font-weight: 700;
-      color: #e8c48a;
-      line-height: 1;
-    }
 
     /* Typography & Progress Bar */
     .loader-copy {
